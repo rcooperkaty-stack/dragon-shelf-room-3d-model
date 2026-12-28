@@ -22,6 +22,8 @@ export const ell = i => {
     [-w + 1, m + 1, -w + 17.5 * x, d - 1, 0, k], [r + 1, -d + 1, w - 1, -d + 15.5 * y, 0, k], // drawer and door cabinets
     [-w + 1, d - 2, w - 1, d - 1, 0, k], [w - 2, -d + 1, w - 1, d - 1, 0, k]] }; // back panels
 };
+// How far the island top hangs past its cabinets, on the side away from the sink.
+export const overhang = i => Math.min(12.5, i.d * .34);
 export const TYPES = {
   // furniture you can add
   sofa: T('Sofa', 80, 36, 33, '#6d7f8c', { add: 'Seating' }),
@@ -80,7 +82,7 @@ export const TYPES = {
   glasscab: T('Glass-door cabinet', 32, 18.5, 82, '#f4f3ef', { add: 'Storage', surf: 1 }),
   laundry: T('Laundry basket', 22, 16, 12, '#f2f2f0', { add: 'Storage', stack: 1 }),
   basket: T('Rope basket', 16, 16, 11, '#ebe7dd', { add: 'Storage', stack: 1, round: 1 }),
-  island: T('Kitchen island', 84, 42, 36, '#f6f6f3', { add: 'Kitchen', surf: 1 }),
+  island: T('Kitchen island', 83.5, 44.5, 36, '#f6f6f3', { add: 'Kitchen', surf: 1 }),
   lower: T('Kitchen base cabinet', 36, 25, 36, '#f6f6f3', { add: 'Kitchen', surf: 1 }),
   upper: T('Kitchen wall cabinet', 36, 13, 38, '#f6f6f3', { add: 'Kitchen', kind: 'wall' }),
   range: T('Range', 30, 26, 36, '#a5a7aa', { add: 'Kitchen', surf: 1 }),
@@ -380,7 +382,7 @@ const LF = [
   ['shoes', 'shoes', 117, 169, 100, { name: 'Black shoes', c: '#1a1a1c' }],
   ['bone', 'bone', 131, 74, 30],
   // kitchen
-  ['island', 'island', -39, 120.5, 90],
+  ['island', 'island', -40.25, 120.5, 90],
   ['fridge', 'fridge', -74.6, 219.4, 0],
   ['counterN', 'lower', -33, 222.4, 0, { name: 'Coffee counter', w: 46 }],
   ['counterL', 'lower', -140.4, 93.5, 90, { name: 'Counter, left of range', w: 32 }],

@@ -1,4 +1,4 @@
-import { TYPES, ROOMS, today, shell, solve, fits, ell } from './data.js';
+import { TYPES, ROOMS, today, shell, solve, fits, ell, overhang } from './data.js';
 const $ = i => document.getElementById(i), R = Math.PI / 180, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ft = v => { const n = Math.round(Math.abs(v)); return `${n / 12 | 0}' ${n % 12}"`; }, inch = v => (Math.round(v * 10) / 10) + '"';
 
@@ -34,7 +34,8 @@ function nearestWall(x, y) { let b = null; for (const w of Object.values(S.walls
 // True outline, solid parts and point test; only an L-desk differs from its box.
 const place = (i, u, v, x = i.x, y = i.y) => { const c = Math.cos(i.rot * R), s = Math.sin(i.rot * R); return [x + u * c - v * s, y + u * s + v * c]; };
 const outer = (i, x, y) => type(i).ell ? ell(i).line.map(p => place(i, p[0], p[1], x, y)) : corners(i, x, y);
-const solids = i => type(i).ell ? ell(i).parts.map(([a, b, c, d, z0, z1]) => ({ P: [[a, b], [c, b], [c, d], [a, d]].map(p => place(i, ...p)), z0: i.z + z0, z1: i.z + z1 })) : [{ P: corners(i), z0: type(i).open ? i.z + i.h - 1.5 : i.z, z1: i.z + i.h }];
+const parts = i => type(i).ell ? ell(i).parts : i.t === 'island' ? [[-i.w / 2, -i.d / 2, i.w / 2, i.d / 2, i.h - 1.6, i.h], [-i.w / 2 + 1.5, -i.d / 2 + overhang(i), i.w / 2 - 1.5, i.d / 2, 0, i.h - 1.6]] : null; // chairs may slide under the island's overhang
+const solids = i => parts(i) ? parts(i).map(([a, b, c, d, z0, z1]) => ({ P: [[a, b], [c, b], [c, d], [a, d]].map(p => place(i, ...p)), z0: i.z + z0, z1: i.z + z1 })) : [{ P: corners(i), z0: type(i).open ? i.z + i.h - 1.5 : i.z, z1: i.z + i.h }];
 const inside = (i, u, v) => { if (Math.abs(u) > i.w / 2 || Math.abs(v) > i.d / 2) return false; if (!type(i).ell) return true; const e = ell(i); return v >= e.m || u >= e.r; };
 function settle(i, x, y) {
   if (isCeil(i)) return [x, y];
@@ -96,7 +97,7 @@ function glyph(i) { // detail inside the outline, local axes: x across, y toward
   if (m === 'recline') { const n = Math.max(1, Math.round((w - 14) / 26)), a = 6.5, L = i.t === 'reclove' ? [[a, (w - 2 * a - 11) / 2], [w / 2 - 5.5, 11], [w / 2 + 5.5, (w - 2 * a - 11) / 2]] : Array.from({ length: n }, (_, k) => [a + k * (w - 2 * a) / n, (w - 2 * a) / n]); return r(-w / 2, -d / 2, w, d * .26, 2) + L.map(([x, q]) => r(x - w / 2, -d * .24, q, d * .74, 1.5)).join('') + (i.t === 'reclove' ? c(0, d * .16, 1.8) + c(0, d * .3, 1.8) : ''); }
   if (m === 'linerug') { let q = ''; for (let k = 1; k < 9; k++) q += `M${(k / 9 - .5) * w} ${-d / 2}V${d / 2}`; for (let k = 0; k < 9; k++) for (const e of [.14, .47, .8]) { const y = ((e + (k % 3) * .11) % 1 - .5) * d; q += `M${(k / 9 - .5) * w} ${y}q${w / 18} ${w / 12} ${w / 9} 0`; } return `<path d="${q}" fill="none" stroke="#b39468" stroke-width=".9"/>`; }
   if (m === 'xtree') return c(0, 0, w * .36) + c(0, 0, w * .22) + c(0, 0, w * .09); if (m === 'accent') return r(-w * .5, -d / 2, w * .1, d) + r(w * .4, -d / 2, w * .1, d) + r(-w * .38, -d / 2, w * .76, d * .24, 1);
-  if (m === 'island') return r(-9, -d * .38, 18, 13, 1) + c(0, -d * .42, .9); if (m === 'range') return [-1, 1].map(x => [-1, 1].map(y => c(x * w * .24, y * d * .22 + 1, 3.4)).join('')).join('') + r(-w / 2, -d / 2, w, 2);
+  if (m === 'island') return `<path d="M${-w / 2} ${d / 2 - overhang(i)}H${w / 2}" stroke="${k}" stroke-width=".4" stroke-dasharray="1.5 1.2"/>` + r(-9, -d * .38, 18, 13, 1) + c(0, -d * .42, .9); if (m === 'range') return [-1, 1].map(x => [-1, 1].map(y => c(x * w * .24, y * d * .22 + 1, 3.4)).join('')).join('') + r(-w / 2, -d / 2, w, 2);
   if (['lower', 'fridge', 'glasscab', 'console'].includes(m)) return r(-w / 2, d / 2 - 1.4, w, 1.4) + (m === 'fridge' || m === 'glasscab' ? `<path d="M0 ${d / 2 - 1.4}v1.4" stroke="${k}" stroke-width=".4"/>` : ''); if (m === 'dogbed') return r(-w * .36, -d * .32, w * .72, d * .78, 3); if (m === 'ottoman') return c(0, 0, w * .4); if (['riblamp', 'brasslamp'].includes(m)) return c(0, 0, w * .2);
   if (m === 'sofa') return r(-w / 2, -d / 2, w, d * .24, 1) + r(-w / 2, -d / 2, w * .12, d, 1) + r(w * .38, -d / 2, w * .12, d, 1);
   if (m === 'bed') return r(-w / 2, -d * .1, w, d * .6, 1) + r(-w * .4, -d * .43, w * .35, d * .2, 2) + r(w * .05, -d * .43, w * .35, d * .2, 2);
