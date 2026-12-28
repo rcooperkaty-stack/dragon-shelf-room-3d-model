@@ -10,6 +10,10 @@ export const BED = { kind: 'bedroom', W: 126, L: 123, a: 28.5, b: 45, H: 96, doo
 // kx: TV-wall end to the range wall.  dd: how far the dining area runs past the TV wall.  gw/gi: width and depth of the indent in the green-picture wall, from its far corner.  winA, win2A: from the back-door wall; win3A: from the TV wall.
 export const LIV = { kind: 'living', W: 162, L: 235, H: 108, hN: 94, slope: 28, bA: 31, bW: 61, bD: 7, gapW: 36, pd: 45, hP: 96, kx: 153, ky: 77, dd: 75, gw: 152, gi: 7, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 135, win3A: 135, doorOpen: false };
 
+// The main bedroom: bed wall north, window wall east.  hN/slope: the ceiling comes down to the window wall.
+// winA: bath wall to the near window.  win2A: bed wall to the other one.  closA: bath wall to the closet door.  bathA: closet wall to the bath door.
+export const MAIN = { kind: 'main', W: 160, L: 194, H: 108, hN: 94, slope: 27, winA: 17, win2A: 15, winW: 35, winB: 26, winH: 53, closA: 35, closW: 28, bathA: 66, bathW: 29, doorH: 80, doorOpen: true };
+
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
 // soft: may hang over other things.  stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
 const T = (name, w, d, h, c, o = {}) => ({ name, w, d, h, c, ...o });
@@ -94,6 +98,20 @@ export const TYPES = {
   shag: T('Shaggy rug', 50, 72, 0.4, '#b9a27f', { add: 'Decor', flat: 1 }),
   xtree: T('Christmas tree', 44, 44, 93, '#2c5636', { add: 'Decor', round: 1 }),
   dogbed: T('Dog bed', 44, 32, 11, '#4a3229', { add: 'Decor', surf: 1, top: 6 }),
+  sleigh: T('Maple sleigh bed', 72, 90, 46, '#c8925a', { add: 'Beds', surf: 1, top: 24 }),
+  redcase: T('Red glass-door bookcase', 45, 16, 69, '#9c2a2c', { add: 'Storage', surf: 1, lift: 5 }),
+  stepcase: T('Low bookcase with cubbies', 38, 10, 28, '#4a2621', { add: 'Storage', surf: 1, top: 23 }),
+  hamper: T('Oval laundry hamper', 22, 15, 26, '#1e1f22', { add: 'Storage', round: 1 }),
+  petfood: T('Pet food container', 13, 13, 22, '#f0f1f0', { add: 'Storage', surf: 1 }),
+  massager: T('Foot massager', 20, 15, 18, '#e2ddd0', { add: 'Fitness' }),
+  slabair: T('White air purifier', 18, 11, 28, '#f5f5f4', { add: 'Decor', surf: 1 }),
+  persian: T('Persian rug', 106, 69, 0.5, '#7c2a2e', { add: 'Decor', flat: 1 }),
+  floorpad: T('Long floor cushion', 68, 28, 11, '#8f8d8f', { add: 'Decor', surf: 1, m: 'cushion' }),
+  // things that are only in the main bedroom today
+  cushion: T('Pillow', 26, 18, 6, '#f3f2ef', { stack: 1 }),
+  steelbowl: T('Steel bowl', 9, 9, 4, '#c4c7ca', { stack: 1, round: 1 }),
+  petmat: T('Pet mat', 19, 13, 0.4, '#d9bfb4', { flat: 1 }),
+  easel: T('Small canvas', 6, 1.5, 5, '#a9c6de', { stack: 1 }),
   // things that are only in the living room today
   riblamp: T('Ribbed lamp', 11, 11, 21, '#8d8f8e', { stack: 1, round: 1 }),
   brasslamp: T('Brass lamp', 11, 11, 21, '#a88443', { stack: 1, round: 1 }),
@@ -362,6 +380,54 @@ const BW = [
   ['flower4', 'flower', 'N', 24.8, 0, 67.8, { name: 'Metal flower, pink', c: '#b76f7c', w: 6.6, h: 6.6 }],
 ];
 
+// ---------- the main bedroom ----------
+const MF = [
+  ['bed', 'sleigh', 78.5, 148, 0],
+  ['night', 'night', 25, 184.8, 0, { name: 'Maple nightstand', d: 17, h: 25 }],
+  ['redcase', 'redcase', 151.4, 93.5, -90],
+  ['stepcase', 'stepcase', 137, 188.4, 0],
+  ['cabinet', 'glasscab', 127.8, 10.4, 180, { h: 84 }],
+  ['rug', 'persian', 77, 62.5, 0],
+  ['pad', 'floorpad', 78, 86, 0],
+  ['foam', 'cushion', 146, 168.5, -12, { name: 'Grey foam cushion', w: 25, d: 21, h: 9, c: '#5d666d' }],
+  ['pack', 'backpack', 147, 146, 60, { name: 'Black backpack', w: 17, d: 13, h: 9 }],
+  ['bowl', 'steelbowl', 153, 131, 0],
+  ['bigbowl', 'steelbowl', 9, 145, 0, { name: 'Large steel bowl', w: 15, d: 15, h: 5 }],
+  ['massager', 'massager', 10, 115, 90],
+  ['hamper', 'hamper', 11, 81, 90],
+  ['purifier', 'slabair', 40, 17.5, 180],
+  ['petfood', 'petfood', 57, 11, 180],
+  ['mat', 'petmat', 152.5, 61.5, 90],
+  ['case', 'strip', 141.6, 82, 90, { name: 'Black bar on the floor', w: 16, d: 2.5, h: 2, c: '#17181a' }],
+  ['fan', 'fan', 80, 101, 0, { w: 52, d: 52, h: 26, z: 82 }],
+  ['vent', 'vent', 22, 38, 90, { name: 'Large ceiling vent', w: 24, d: 20 }],
+];
+const MO = [
+  ['pillowW', 'cushion', 'bed', -19, -33, 0, { name: 'White pillow' }],
+  ['pillowG', 'cushion', 'bed', 14, -33, 0, { name: 'Light grey pillow', c: '#c9c8c8' }],
+  ['wedge', 'cushion', 'bed', 21, -10, 8, { name: 'White wedge pillow', w: 27, d: 18, h: 4 }],
+  ['pillowD', 'cushion', 'wedge', 0, -1, -4, { name: 'Dark grey pillow', w: 28, d: 18, c: '#58565a' }],
+  ['pillowB', 'cushion', 'pillowD', -1, 0, 6, { name: 'Grey-green cushion', w: 23, d: 18, h: 4, c: '#65706c' }],
+  ['cloth', 'throwb', 'pillowB', 3, 1, 20, { name: 'Cream cloth', w: 19, d: 16, h: 5, c: '#eee6d3' }],
+  ['blanket', 'throwb', 'bed', -3, 13, 8, { name: 'Sage blanket', w: 48, d: 46, h: 2.6, c: '#bccdbf' }],
+  ['lamp', 'tlamp', 'night', 5, -3.5, 0, { name: 'Nightstand lamp', w: 7, d: 7, h: 18, c: '#dcdad4' }],
+  ['nbooks', 'book', 'night', -7, 0, 12, { name: 'Books and remote', w: 8, d: 6, h: 1.8, c: '#3b3a42' }],
+  ['jar', 'candle', 'night', 1, 1.5, 0, { name: 'Red-lid jar', w: 3.4, d: 3.4, h: 4.5, c: '#c33a35' }],
+  ['bluebook', 'book', 'night', 6, 4.5, -10, { name: 'Blue book', w: 9, d: 6, h: 1.6, c: '#2f4fa3' }],
+  ['trophy', 'trophy', 'stepcase', 9, 0, 0, { z: 28, h: 8 }],
+  ['tframe', 'easel', 'stepcase', 14, 0, 0, { name: 'Small frame', z: 28, c: '#e9e7e1' }],
+  ['pencils', 'pencup', 'stepcase', 3.5, 0, 0, { name: 'Pencil cup', h: 6 }],
+  ['sbooks', 'book', 'stepcase', -9, 0, 5, { name: 'Magazines', w: 9, d: 8, h: 1.6, c: '#d9d5cb' }],
+  ['bagbottle', 'bottle', 'redcase', -11, 1, 0, { name: 'Blue and white bottle', w: 4, d: 4, h: 10, c: '#4b86bd' }],
+  ['visor', 'cap', 'redcase', 5, 1, 0, { name: 'White cap', c: '#f1f1ef' }],
+  ['topbox', 'box', 'redcase', 17, 0, 0, { name: 'Small box', w: 6, d: 4, h: 2, c: '#c9a57a' }],
+  ['canvas1', 'easel', 'cabinet', 14, 6.8, 0, { name: 'Small canvas, warm', z: 35, w: 4, c: '#e2c98c' }],
+  ['canvas2', 'easel', 'cabinet', 8, 6.8, 0, { name: 'Small canvas, blue', z: 35, w: 7 }],
+  ['ctape', 'tape', 'cabinet', 3, 7, 0, { z: 35, w: 3, d: 3, h: 1.2, c: '#4d9a86' }],
+  ['pen', 'remote', 'cabinet', -2, 7.4, 90, { name: 'Pen', z: 35, w: .5, d: 5, h: .5, c: '#26272b' }],
+  ['matbowl', 'steelbowl', 'mat', 0, 0, 0, { name: 'Bowl on the mat' }],
+];
+
 // ---------- the living room, kitchen and dining area ----------
 const LF = [
   ['rug', 'linerug', 70, 133, 0],
@@ -466,6 +532,9 @@ export const ROOMS = {
   living: { name: 'Living room', file: 'living-room', size: LIV, need: ['W', 'L', 'H', 'kx', 'dd'], floor: LF, on: LO, wall: LW, newWall: ['E', .4], views: ['From the kitchen', 'From the sofa'],
     note: 'You measured the 9-foot ceiling, the 57-inch TV, the 61-inch fireplace section, the 98-inch range wall, 13 feet 6 from the open end of the TV wall to the back-door wall, 19 feet from the fireplace face to the sofa wall, the 12-foot-8 indent with the green picture, and the 7-inch depth of both indents. The rest is worked out from those and your photos. The kitchen and dining area are included because no wall divides them off.',
     fields: [['', [['W', 'TV wall end to back-door wall'], ['F', 'Fireplace face to sofa wall'], ['H', 'Ceiling height'], ['hN', 'Height at sofa wall'], ['M', 'Range wall'], ['kx', 'TV wall end to range wall'], ['dd', 'Dining past TV wall']]], ['Green picture wall', [['gw', 'Indented part'], ['gi', 'Indent depth']]], ['Fireplace wall', [['bW', 'Width'], ['bD', 'Sticks out'], ['bA', 'From open end'], ['gapW', 'Passage width']]], ['Back door', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From sofa wall']]], ['Windows (all three)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['winA', 'Right: from corner'], ['win2A', 'Left: from corner'], ['win3A', 'Side: from TV wall']]]] },
+  main: { name: 'Main bedroom', file: 'main-bedroom', size: MAIN, need: ['W', 'L', 'H', 'hN', 'bathA', 'closA'], floor: MF, on: MO, wall: [], newWall: ['N', .5], views: ['From the bath', 'From the bed'],
+    note: 'You measured the 9-foot ceiling, the 6 by 7.5 foot bed and the red bookcase, 3 feet 9 wide by 5 feet 9 tall. The rest is worked out from those and your photos, so check the bed wall and window wall with a tape if you need an exact fit. Change any size here.',
+    fields: [['', [['W', 'Bed wall'], ['L', 'Window wall'], ['H', 'Ceiling height'], ['hN', 'Height at window wall'], ['slope', 'Sloped part, across']]], ['Bath door', [['bathW', 'Width'], ['bathA', 'From closet wall']]], ['Closet door', [['closW', 'Width'], ['closA', 'From bath wall']]], ['Both doors', [['doorH', 'Height']]], ['Windows (both)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['win2A', 'Left: from bed wall'], ['winA', 'Right: from bath wall']]]] },
   bedroom: { name: 'Bedroom', file: 'bedroom', size: BED, need: ['W', 'L', 'a', 'b', 'H'], floor: BF, on: BO, wall: BW, newWall: ['S', .5],
     note: 'You measured the bed wall to the door, the closet wall and the ceiling. The rest is worked out from those and your photos. Change any size here; the whiteboard wall, closet wall and nook always add up.',
     fields: [['', [['W', 'Window wall'], ['H', 'Ceiling height'], ['L', 'Whiteboard wall'], ['M', 'Closet wall'], ['b', 'Entry nook width'], ['a', 'Entry nook depth']]], ['Entry door', [['doorA', 'Bed corner to door'], ['doorW', 'Width'], ['doorH', 'Height']]], ['Closet door', [['closA', 'From window wall'], ['closW', 'Width'], ['closH', 'Height']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From whiteboard wall'], ['winB', 'Up from floor']]]] },
@@ -473,8 +542,9 @@ export const ROOMS = {
 
 // Walls in order round the room (inside on the left). open: holes, s along the wall from a. part: does not span the whole room, so only its own stretch blocks.
 export function shell(r) {
-  let P, names, titles; const bed = r.kind === 'bedroom', liv = r.kind === 'living';
-  if (liv) {
+  let P, names, titles; const bed = r.kind === 'bedroom', liv = r.kind === 'living', main = r.kind === 'main';
+  if (main) { P = [[r.W, 0], [r.W, r.L], [0, r.L], [0, 0]]; names = ['E', 'N', 'W', 'S']; titles = { E: 'window wall', N: 'bed wall', W: 'closet wall', S: 'bath wall' }; }
+  else if (liv) {
     const { W, L, kx, ky, dd, bA, bD, pd } = r, dx = kx + 56, b2 = bA + r.bW, q = W - r.gapW, j = r.gw - dx, f = r.gi - dd;
     P = [[W, -pd], [W, L], [-95, L], [-95, L - 28], [-128, L - 60], [-kx, L - 60], [-kx, ky], [-dx, ky], [-dx, -dd], [j, -dd], [j, f], [0, f], [0, 0], [bA, 0], [bA, bD], [b2, bD], [b2, 0], [q, 0], [q, -pd]];
     names = ['E', 'N', 'K1', 'P', 'K2', 'W', 'H1', 'A', 'G', 'G1', 'G2', 'T0', 'T1', 'B1', 'B', 'B2', 'T2', 'Q', 'Z'];
@@ -487,9 +557,13 @@ export function shell(r) {
   const walls = {};
   names.forEach((n, i) => {
     const a = P[i], b = P[(i + 1) % P.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], v = [-u[1], u[0]];
-    walls[n] = { id: n, title: titles[n], a, b, len, u, n: v, rot: Math.atan2(v[0], -v[1]) * 180 / Math.PI, open: [], fix: [], h: r.H, part: liv ? !['E', 'N', 'A', 'G'].includes(n) : (bed ? ['W', 'C'] : ['C', 'S', 'D']).includes(n) };
+    walls[n] = { id: n, title: titles[n], a, b, len, u, n: v, rot: Math.atan2(v[0], -v[1]) * 180 / Math.PI, open: [], fix: [], h: r.H, part: liv ? !['E', 'N', 'A', 'G'].includes(n) : (main ? [] : bed ? ['W', 'C'] : ['C', 'S', 'D']).includes(n) };
   });
-  if (liv) {
+  if (main) {
+    const { E, W, S } = walls, win = s => E.open.push({ kind: 'window', name: 'Window', s0: s, s1: s + r.winW, z0: r.winB, z1: r.winB + r.winH }), door = (w, name, s0, s1, turn) => w.open.push({ kind: 'door', name, s0, s1, z0: 0, z1: r.doorH, panels: 5, flip: 1, ajar: !!r.doorOpen, turn });
+    E.h = r.hN; win(r.winA); win(r.L - r.win2A - r.winW); door(W, 'Closet door', r.L - r.closA - r.closW, r.L - r.closA, .63); door(S, 'Bath door', r.bathA, r.bathA + r.bathW, .71);
+    W.fix.push(['switch', r.L - r.closA - r.closW - 14, 44], ['outlet', r.L * .31, 14]); S.fix.push(['outlet', r.bathA * .48, 14]); E.fix.push(['outlet', r.winA + r.winW + 6, 14], ['outlet', r.L - r.win2A - r.winW - 10, 14]);
+  } else if (liv) {
     const { E, N, A, Q, Z, P: pan } = walls, z = { z0: r.winB, z1: r.winB + r.winH }, win = (w, s, name) => w.open.push({ kind: 'window', name, s0: s, s1: s + r.winW, ...z }), d1 = E.len - r.doorA, p = pan.len / 2, y = r.pd;
     N.h = r.hN; Q.h = Z.h = r.hP; win(N, r.winA, 'Window'); win(N, r.win2A, 'Window'); win(E, y + r.win3A, 'Window');
     E.open.push({ kind: 'door', name: 'Back door', s0: d1 - r.doorW, s1: d1, z0: 0, z1: r.doorH, glass: 1, flip: 1, ajar: !!r.doorOpen }, { kind: 'door', name: 'Door', s0: 4, s1: y - 9, z0: 0, z1: 80, panels: 5, out: 1, ajar: true });
@@ -498,7 +572,7 @@ export function shell(r) {
     E.fix.push(['switch', d1 - r.doorW - 8, 45], ['switch', y + 3, 45], ['outlet', y + 12, 13.7]); walls.T1.fix.push(['outlet', 8, 13.7]);
     for (const w of Object.values(walls)) w.open.sort((a, b) => a.s0 - b.s0);
   } else walls.N.open.push({ kind: 'window', name: 'Window', s0: r.winA, s1: r.winA + r.winW, z0: r.winB, z1: r.winB + r.winH });
-  if (!liv) { const D = bed ? walls.S : walls.D, d1 = D.len - r.doorA; D.open.push({ kind: bed ? 'door' : 'gap', name: bed ? 'Door' : 'Doorway', s0: d1 - r.doorW, s1: d1, z0: 0, z1: r.doorH, panels: 5, ajar: !!r.doorOpen });
+  if (!liv && !main) { const D = bed ? walls.S : walls.D, d1 = D.len - r.doorA; D.open.push({ kind: bed ? 'door' : 'gap', name: bed ? 'Door' : 'Doorway', s0: d1 - r.doorW, s1: d1, z0: 0, z1: r.doorH, panels: 5, ajar: !!r.doorOpen });
   if (bed) { walls.W.open.push({ kind: 'door', name: 'Closet', s0: r.closA, s1: r.closA + r.closW, z0: 0, z1: r.closH, panels: 2 }); D.fix.push(['switch', d1 + 11, 42.5], ['outlet', d1 + 28.3, 13.7]); walls.C.fix.push(['outlet', walls.C.len * .62, 13.7]); }
   else walls.C.fix.push(['switch', walls.C.len * .44, 42.5]); }
   const T = 4.5; // wall thickness, mitred outward
@@ -511,6 +585,7 @@ export function shell(r) {
 // Wall lengths that depend on each other: one always follows from the others.
 export function solve(room, k, v) {
   const r = { ...room }, M = k === 'M' ? v : shell(room).walls.W.len, q = Math.SQRT2; if (k !== 'M') r[k] = v;
+  if (r.kind === 'main') return r;
   if (r.kind === 'living') { if (k === 'M') r.ky = r.L - 60 - v; if (k === 'F') { delete r.F; r.L = v + r.bD; } if (k === 'bD') r.L += v - room.bD; return r; }
   if (r.kind === 'bedroom') { if (k === 'M' || k === 'b') r.L = M + r.b; else if (k === 'L') r.b = r.L - M; else if (k === 'W') r.doorA += v - room.W; }
   else if (k === 'c') r.L = M + r.W - r.S - q * r.c; else if (['W', 'L', 'S', 'M'].includes(k)) r.c = (M + r.W - r.S - r.L) / q;
@@ -519,6 +594,7 @@ export function solve(room, k, v) {
 export function fits(r) {
   const w = shell(r).walls;
   if (r.kind === 'living') return r.bA >= 4 && r.bD >= 1 && r.bA + r.bW + 4 < r.W - r.gapW && r.gapW >= 16 && r.hN <= r.H && r.kx >= 132 && r.dd >= 10 && r.gw >= 40 && r.gw <= r.kx + 52 && r.gi >= 1 && r.gi <= r.dd - 4 && r.L - 60 > r.ky + 40 && r.ky >= 40 && r.doorA > 2 && r.doorH <= r.H && r.winB + r.winH <= r.hN && r.winA > 1 && r.winA + r.winW < r.win2A && r.win2A + r.winW < r.W + 95 && r.win3A > 2 && r.win3A + r.winW + 2 < r.L - r.doorA - r.doorW;
+  if (r.kind === 'main') return r.hN <= r.H && r.slope >= 4 && r.slope <= r.W - 40 && r.winB + r.winH <= r.hN && r.winA >= 1 && r.win2A >= 1 && r.winA + r.winW * 2 + r.win2A + 2 <= r.L && r.closA >= 2 && r.closA + r.closW + 2 <= r.L && r.bathA >= 2 && r.bathA + r.bathW + 2 <= r.W && r.doorH <= r.H;
   if (r.L < 60 || w.W.len < 10) return false;
   return r.kind === 'bedroom' ? r.b >= 12 && r.a >= 4 && r.doorA > 2 && r.doorA + r.doorW < w.S.len - .5 && r.closA + r.closW < w.W.len - .5 : r.c >= 4 && r.c <= 90 && r.W - r.S - r.c * Math.SQRT1_2 >= 16;
 }
@@ -578,6 +654,17 @@ export const IDEAS = {
     { id: 'open-floor', name: 'Open floor', why: 'Seating moves to the walls, which clears the middle for guests or play. The console goes in the nook behind the tree. The TV is farther away and at an angle for some seats. The accent chair and folding table go to Inventory.',
       move: { sofa: [142.7, 91, -90], love: [68, 214, 0], tableW: [18, 220, 0], tableE: [117, 220, 0], console: [-28.5, -60.7, 180], ottoman: [150, 145, 0], rug: [66, 118, 0], shag: [137, 199, 0], shoes: [139, 176, 90], bone: [100, 90, 30] },
       store: ['armchair', 'folding'] }],
+  main: [
+    { id: 'clear-foot', name: 'Clear the foot of the bed', why: 'The bed stays put and the long cushion moves under the left window, which leaves about 8 and a half feet open between the bed and the bath wall. Food and water bowls gather under the right window. The foam cushion, backpack and floor bar go to Inventory.',
+      move: { redcase: [151.4, 91.5, -90], pad: [145.4, 149, 90], rug: [78, 68, 0], mat: [152.5, 59, 90], bigbowl: [151, 41, 0], bowl: [138, 41, 0], petfood: [152, 27.5, -90] },
+      store: ['foam', 'pack', 'case'] },
+    { id: 'face-windows', name: 'Bed facing the windows', why: 'The headboard goes on the closet wall, so you wake up looking at both windows. Leaves about 4 and a half feet between the bed and the red bookcase, and 29 inches beside the closet door. The long cushion and floor bar go to Inventory.',
+      move: { bed: [45.8, 128.5, 90], night: [9.4, 180.4, 90], hamper: [9, 78, 90], massager: [50, 185, 0], bigbowl: [76, 184, 0], rug: [92, 112, 90] },
+      store: ['pad', 'case'] },
+    { id: 'reading-corner', name: 'Reading corner', why: 'Slides the bed 14 inches toward the closet wall to fit an armchair and floor lamp by the left window, with the foot massager in front of the chair. The chair and lamp are new pieces to try. The foam cushion, backpack and floor bar go to Inventory.',
+      add: [['idea-chair', 'armchair', 136, 156, -45], ['idea-lamp', 'lamp', 109.5, 187, 0]],
+      move: { night: [14, 184.8, 0], bed: [64.5, 148, 0], pad: [64.5, 86, 0], massager: [115, 135, 135], bigbowl: [151, 41, 0] },
+      store: ['foam', 'pack', 'case'] }],
 };
 export function ideaLayout(room, id) {
   const q = IDEAS[room].find(i => i.id === id), s = today(room), S = shell(s.room), at = k => s.items.find(i => i.id === k), norm = a => ((a + 180) % 360 + 360) % 360 - 180;
