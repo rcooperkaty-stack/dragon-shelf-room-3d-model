@@ -8,7 +8,7 @@ export const BED = { kind: 'bedroom', W: 126, L: 123, a: 28.5, b: 45, H: 96, doo
 // The living room is open to the kitchen and dining area. x is 0 at the west end of the TV wall, so the kitchen and dining run negative; y is 0 at the TV wall.
 // hN/slope: the ceiling comes down to the sofa wall.  bA/bW/bD: fireplace bump-out.  gapW/pd/hP: passage beside the TV wall.
 // kx: TV-wall end to the range wall.  dd: how far the dining area runs past the TV wall.  winA, win2A: from the back-door wall; win3A: from the TV wall.
-export const LIV = { kind: 'living', W: 172, L: 239, H: 108, hN: 94, slope: 28, bA: 33, bW: 61, bD: 7, gapW: 41, pd: 45, hP: 96, kx: 153, ky: 78, dd: 75, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 137, win3A: 141, doorOpen: false };
+export const LIV = { kind: 'living', W: 172, L: 239, H: 108, hN: 94, slope: 28, bA: 33, bW: 61, bD: 7, gapW: 41, pd: 45, hP: 96, kx: 153, ky: 81, dd: 75, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 137, win3A: 141, doorOpen: false };
 
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
 // soft: may hang over other things.  stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
@@ -383,7 +383,7 @@ const LF = [
   ['island', 'island', -39, 122, 90],
   ['fridge', 'fridge', -74.6, 223.4, 0],
   ['counterN', 'lower', -33, 226.4, 0, { name: 'Coffee counter', w: 46 }],
-  ['counterL', 'lower', -140.4, 96, 90, { name: 'Counter, left of range', w: 35 }],
+  ['counterL', 'lower', -140.4, 97.5, 90, { name: 'Counter, left of range', w: 32 }],
   ['range', 'range', -139.9, 129, 90],
   ['counterR', 'lower', -140.4, 161.5, 90, { name: 'Counter, right of range', w: 34 }],
   // dining
@@ -450,7 +450,7 @@ const LW = [
   ...[['B', 110], ['C', 97.7], ['D', 84.5]].map(([k, y], n) => ['ph' + k + 1, 'photo', 'E', 0, y, 61, { name: `Silver frame ${n + 1}`, w: 10, h: 12, c: '#b4b6b8' }]),
   ['phB2', 'photo', 'E', 0, 109, 40.5, { name: 'Tall black frame, left', w: 11.5, h: 18.5 }], ['phC2', 'photo', 'E', 0, 97, 48.5, { name: 'Black frame', w: 10, h: 11 }], ['phD2', 'photo', 'E', 0, 85, 40.5, { name: 'Tall black frame, right', w: 11.5, h: 18.5 }],
   ['upN', 'upper', 'N', -33, 0, 54, { name: 'Cabinet over the coffee counter', w: 46 }], ['upF', 'upper', 'N', -74.6, 0, 71, { name: 'Cabinet over the fridge', w: 36.5, h: 21 }],
-  ['upL', 'upper', 'W', 0, 96, 54, { name: 'Wall cabinet, left', w: 34, h: 36 }], ['upM', 'upper', 'W', 0, 129, 71, { name: 'Cabinet over the microwave', w: 31, h: 35 }], ['upR', 'upper', 'W', 0, 161.5, 54, { name: 'Wall cabinet, right', w: 33, h: 36 }],
+  ['upL', 'upper', 'W', 0, 97.5, 54, { name: 'Wall cabinet, left', w: 32, h: 36 }], ['upM', 'upper', 'W', 0, 129, 71, { name: 'Cabinet over the microwave', w: 31, h: 35 }], ['upR', 'upper', 'W', 0, 161.5, 54, { name: 'Wall cabinet, right', w: 33, h: 36 }],
   ['micro', 'microwave', 'W', 0, 129, 55],
   ['greenart', 'greenart', 'G', -130, 0, 46], ['print', 'photo', 'A', 0, -24, 50, { name: 'Framed print', w: 26, h: 21 }],
   ['laceL', 'lace', 'A', 0, -48, 53, { name: 'Lace panel, left' }], ['laceR', 'lace', 'A', 0, 1, 53, { name: 'Lace panel, right' }],
@@ -462,8 +462,8 @@ export const ROOMS = {
     note: 'You measured the dragon, window and medal walls and the ceiling. The rest is worked out from those and your photos. Change any size here; the cross wall adjusts so the corners still meet.',
     fields: [['', [['S', 'Dragon wall'], ['H', 'Ceiling height'], ['W', 'Window wall'], ['L', 'Desk wall'], ['M', 'Medal wall'], ['c', 'Cross wall']]], ['Doorway', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From cross wall']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From desk wall'], ['winB', 'Up from floor']]]] },
   living: { name: 'Living room', file: 'living-room', size: LIV, need: ['W', 'L', 'H', 'kx', 'dd'], floor: LF, on: LO, wall: LW, newWall: ['E', .4], views: ['From the kitchen', 'From the sofa'],
-    note: 'You measured the 9-foot ceiling, the 57-inch TV and the 61-inch fireplace section. Every other size is worked out from those and your photos, so check the big ones with a tape. The kitchen and dining area are included because no wall divides them off.',
-    fields: [['', [['W', 'TV wall end to back-door wall'], ['L', 'TV wall to sofa wall'], ['H', 'Ceiling height'], ['hN', 'Height at sofa wall'], ['kx', 'TV wall end to range wall'], ['dd', 'Dining past TV wall']]], ['Fireplace wall', [['bW', 'Width'], ['bD', 'Sticks out'], ['bA', 'From open end'], ['gapW', 'Passage width']]], ['Back door', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From sofa wall']]], ['Windows (all three)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['winA', 'Right: from corner'], ['win2A', 'Left: from corner'], ['win3A', 'Side: from TV wall']]]] },
+    note: 'You measured the 9-foot ceiling, the 57-inch TV, the 61-inch fireplace section and the 98-inch range wall. Every other size is worked out from those and your photos, so check the big ones with a tape. The kitchen and dining area are included because no wall divides them off.',
+    fields: [['', [['W', 'TV wall end to back-door wall'], ['L', 'TV wall to sofa wall'], ['H', 'Ceiling height'], ['hN', 'Height at sofa wall'], ['M', 'Range wall'], ['kx', 'TV wall end to range wall'], ['dd', 'Dining past TV wall']]], ['Fireplace wall', [['bW', 'Width'], ['bD', 'Sticks out'], ['bA', 'From open end'], ['gapW', 'Passage width']]], ['Back door', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From sofa wall']]], ['Windows (all three)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['winA', 'Right: from corner'], ['win2A', 'Left: from corner'], ['win3A', 'Side: from TV wall']]]] },
   bedroom: { name: 'Bedroom', file: 'bedroom', size: BED, need: ['W', 'L', 'a', 'b', 'H'], floor: BF, on: BO, wall: BW, newWall: ['S', .5],
     note: 'You measured the bed wall to the door, the closet wall and the ceiling. The rest is worked out from those and your photos. Change any size here; the whiteboard wall, closet wall and nook always add up.',
     fields: [['', [['W', 'Window wall'], ['H', 'Ceiling height'], ['L', 'Whiteboard wall'], ['M', 'Closet wall'], ['b', 'Entry nook width'], ['a', 'Entry nook depth']]], ['Entry door', [['doorA', 'Bed corner to door'], ['doorW', 'Width'], ['doorH', 'Height']]], ['Closet door', [['closA', 'From window wall'], ['closW', 'Width'], ['closH', 'Height']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From whiteboard wall'], ['winB', 'Up from floor']]]] },
@@ -509,14 +509,14 @@ export function shell(r) {
 // Wall lengths that depend on each other: one always follows from the others.
 export function solve(room, k, v) {
   const r = { ...room }, M = k === 'M' ? v : shell(room).walls.W.len, q = Math.SQRT2; if (k !== 'M') r[k] = v;
-  if (r.kind === 'living') return r;
+  if (r.kind === 'living') { if (k === 'M') r.ky = r.L - 60 - v; return r; }
   if (r.kind === 'bedroom') { if (k === 'M' || k === 'b') r.L = M + r.b; else if (k === 'L') r.b = r.L - M; else if (k === 'W') r.doorA += v - room.W; }
   else if (k === 'c') r.L = M + r.W - r.S - q * r.c; else if (['W', 'L', 'S', 'M'].includes(k)) r.c = (M + r.W - r.S - r.L) / q;
   return r;
 }
 export function fits(r) {
   const w = shell(r).walls;
-  if (r.kind === 'living') return r.bA >= 4 && r.bD >= 1 && r.bA + r.bW + 4 < r.W - r.gapW && r.gapW >= 16 && r.hN <= r.H && r.kx >= 132 && r.dd >= 10 && r.L - 60 > r.ky + 40 && r.doorA > 2 && r.doorH <= r.H && r.winB + r.winH <= r.hN && r.winA > 1 && r.winA + r.winW < r.win2A && r.win2A + r.winW < r.W + 95 && r.win3A > 2 && r.win3A + r.winW + 2 < r.L - r.doorA - r.doorW;
+  if (r.kind === 'living') return r.bA >= 4 && r.bD >= 1 && r.bA + r.bW + 4 < r.W - r.gapW && r.gapW >= 16 && r.hN <= r.H && r.kx >= 132 && r.dd >= 10 && r.L - 60 > r.ky + 40 && r.ky >= 40 && r.doorA > 2 && r.doorH <= r.H && r.winB + r.winH <= r.hN && r.winA > 1 && r.winA + r.winW < r.win2A && r.win2A + r.winW < r.W + 95 && r.win3A > 2 && r.win3A + r.winW + 2 < r.L - r.doorA - r.doorW;
   if (r.L < 60 || w.W.len < 10) return false;
   return r.kind === 'bedroom' ? r.b >= 12 && r.a >= 4 && r.doorA > 2 && r.doorA + r.doorW < w.S.len - .5 && r.closA + r.closW < w.W.len - .5 : r.c >= 4 && r.c <= 90 && r.W - r.S - r.c * Math.SQRT1_2 >= 16;
 }

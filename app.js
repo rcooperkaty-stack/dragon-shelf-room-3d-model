@@ -50,7 +50,7 @@ function moveTo(i, x, y) {
 }
 // Inventory: removed items keep their spot, and where they sat on whatever held them (rel).
 const stored = id => st.inv.find(i => i.id === id), storedKids = i => st.inv.filter(k => k.on === i.id).flatMap(k => [k, ...storedKids(k)]);
-const wallsKey = () => ['W', 'L', 'S', 'c', 'a', 'b', 'kx', 'dd', 'bA', 'bW', 'bD', 'gapW'].filter(k => k in st.room).map(k => st.room[k]).join();
+const wallsKey = () => ['W', 'L', 'S', 'c', 'a', 'b', 'kx', 'ky', 'dd', 'bA', 'bW', 'bD', 'gapW'].filter(k => k in st.room).map(k => st.room[k]).join();
 function stash(list) {
   const g = new Set(list.map(i => i.id));
   for (const i of list) { i.was = wallsKey(); const p = item(i.on); if (p) { const a = -p.rot * R, x = i.x - p.x, y = i.y - p.y; i.rel = [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), norm(i.rot - p.rot), i.z - top(p)]; } }
