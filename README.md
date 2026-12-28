@@ -44,6 +44,6 @@ Estimated from photos: whiteboard wall (about 123"), entry nook (about 45" by 28
 
 ### Living room, kitchen and dining area
 
-Measured: ceiling 9 feet, TV 57" wide, fireplace section 61" wide, range wall 98".
+Measured: ceiling 9 feet, TV 57" wide, fireplace section 61" wide, range wall 98", indented part of the green-picture wall 152", TV wall end to back-door wall 162", fireplace face to sofa wall 228".
 
-Estimated from photos, using the ceiling and TV as the scale: TV wall to the back-door wall (about 14' 4"), TV wall to the sofa wall (about 19' 11"), how far the fireplace section sticks out, kitchen, dining area, doors, windows, and furniture sizes and positions. The passage beside the glass cabinet, the hallway and the far side of the dining area were only partly in view, so they are the roughest. Photo frames are left blank on purpose.
+Estimated from photos, using the ceiling and TV as the scale: how far the fireplace section sticks out, kitchen, the rest of the dining area (including how deep the indent is), doors, windows, and furniture sizes and positions. The passage beside the glass cabinet, the hallway and the far side of the dining area were only partly in view, so they are the roughest. Photo frames are left blank on purpose.
