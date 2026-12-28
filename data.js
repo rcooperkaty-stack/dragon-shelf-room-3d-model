@@ -8,7 +8,7 @@ export const BED = { kind: 'bedroom', W: 126, L: 123, a: 28.5, b: 45, H: 96, doo
 // The living room is open to the kitchen and dining area. x is 0 at the west end of the TV wall, so the kitchen and dining run negative; y is 0 at the TV wall.
 // hN/slope: the ceiling comes down to the sofa wall.  bA/bW/bD: fireplace bump-out.  gapW/pd/hP: passage beside the TV wall.
 // kx: TV-wall end to the range wall.  dd: how far the dining area runs past the TV wall.  gw/gi: width and depth of the indent in the green-picture wall, from its far corner.  winA, win2A: from the back-door wall; win3A: from the TV wall.
-export const LIV = { kind: 'living', W: 162, L: 232, H: 108, hN: 94, slope: 28, bA: 31, bW: 61, bD: 4, gapW: 36, pd: 45, hP: 96, kx: 153, ky: 74, dd: 75, gw: 152, gi: 12, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 135, win3A: 135, doorOpen: false };
+export const LIV = { kind: 'living', W: 162, L: 235, H: 108, hN: 94, slope: 28, bA: 31, bW: 61, bD: 7, gapW: 36, pd: 45, hP: 96, kx: 153, ky: 77, dd: 75, gw: 152, gi: 7, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 135, win3A: 135, doorOpen: false };
 
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
 // soft: may hang over other things.  stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
@@ -362,13 +362,13 @@ const BW = [
 
 // ---------- the living room, kitchen and dining area ----------
 const LF = [
-  ['rug', 'linerug', 70, 131.5, 0],
-  ['shag', 'shag', 136, 172, 0, { name: 'Shaggy rug by the back door' }],
-  ['sofa', 'recsofa', 65.5, 210.5, 0],
+  ['rug', 'linerug', 70, 133, 0],
+  ['shag', 'shag', 136, 175, 0, { name: 'Shaggy rug by the back door' }],
+  ['sofa', 'recsofa', 65.5, 213.5, 0],
   ['love', 'reclove', 142.8, 129, -90],
-  ['recliner', 'recliner', -6, 181, 42],
-  ['tableW', 'tripod', 13.5, 217, 0, { name: 'Side table, left of sofa' }],
-  ['tableE', 'tripod', 117.5, 214, 0, { name: 'Side table, right of sofa' }],
+  ['recliner', 'recliner', -6, 184, 42],
+  ['tableW', 'tripod', 13.5, 220, 0, { name: 'Side table, left of sofa' }],
+  ['tableE', 'tripod', 117.5, 217, 0, { name: 'Side table, right of sofa' }],
   ['ottoman', 'ottoman', 151, 83, 0],
   ['console', 'console', 155, 46.8, -90],
   ['cabinet', 'glasscab', 108.8, 9.3, 180],
@@ -380,12 +380,12 @@ const LF = [
   ['shoes', 'shoes', 117, 169, 100, { name: 'Black shoes', c: '#1a1a1c' }],
   ['bone', 'bone', 131, 74, 30],
   // kitchen
-  ['island', 'island', -39, 119, 90],
-  ['fridge', 'fridge', -74.6, 216.4, 0],
-  ['counterN', 'lower', -33, 219.4, 0, { name: 'Coffee counter', w: 46 }],
-  ['counterL', 'lower', -140.4, 90.5, 90, { name: 'Counter, left of range', w: 32 }],
-  ['range', 'range', -139.9, 122, 90],
-  ['counterR', 'lower', -140.4, 154.5, 90, { name: 'Counter, right of range', w: 34 }],
+  ['island', 'island', -39, 120.5, 90],
+  ['fridge', 'fridge', -74.6, 219.4, 0],
+  ['counterN', 'lower', -33, 222.4, 0, { name: 'Coffee counter', w: 46 }],
+  ['counterL', 'lower', -140.4, 93.5, 90, { name: 'Counter, left of range', w: 32 }],
+  ['range', 'range', -139.9, 125, 90],
+  ['counterR', 'lower', -140.4, 157.5, 90, { name: 'Counter, right of range', w: 34 }],
   // dining
   ['drug', 'rug', -113, -26, 0, { name: 'Grey dining rug', w: 108, d: 88, c: '#8d9195' }],
   ['dining', 'dining', -113, -36, 0],
@@ -450,8 +450,8 @@ const LW = [
   ...[['B', 107], ['C', 94.9], ['D', 81.9]].map(([k, y], n) => ['ph' + k + 1, 'photo', 'E', 0, y, 61, { name: `Silver frame ${n + 1}`, w: 10, h: 12, c: '#b4b6b8' }]),
   ['phB2', 'photo', 'E', 0, 106, 40.5, { name: 'Tall black frame, left', w: 11.5, h: 18.5 }], ['phC2', 'photo', 'E', 0, 94.2, 48.5, { name: 'Black frame', w: 10, h: 11 }], ['phD2', 'photo', 'E', 0, 82.4, 40.5, { name: 'Tall black frame, right', w: 11.5, h: 18.5 }],
   ['upN', 'upper', 'N', -33, 0, 54, { name: 'Cabinet over the coffee counter', w: 46 }], ['upF', 'upper', 'N', -74.6, 0, 71, { name: 'Cabinet over the fridge', w: 36.5, h: 21 }],
-  ['upL', 'upper', 'W', 0, 90.5, 54, { name: 'Wall cabinet, left', w: 32, h: 36 }], ['upM', 'upper', 'W', 0, 122, 71, { name: 'Cabinet over the microwave', w: 31, h: 35 }], ['upR', 'upper', 'W', 0, 154.5, 54, { name: 'Wall cabinet, right', w: 33, h: 36 }],
-  ['micro', 'microwave', 'W', 0, 122, 55],
+  ['upL', 'upper', 'W', 0, 93.5, 54, { name: 'Wall cabinet, left', w: 32, h: 36 }], ['upM', 'upper', 'W', 0, 125, 71, { name: 'Cabinet over the microwave', w: 31, h: 35 }], ['upR', 'upper', 'W', 0, 157.5, 54, { name: 'Wall cabinet, right', w: 33, h: 36 }],
+  ['micro', 'microwave', 'W', 0, 125, 55],
   ['greenart', 'greenart', 'G', -130, 0, 46], ['print', 'photo', 'A', 0, -24, 50, { name: 'Framed print', w: 26, h: 21 }],
   ['laceL', 'lace', 'A', 0, -48, 53, { name: 'Lace panel, left' }], ['laceR', 'lace', 'A', 0, 1, 53, { name: 'Lace panel, right' }],
 ];
@@ -462,7 +462,7 @@ export const ROOMS = {
     note: 'You measured the dragon, window and medal walls and the ceiling. The rest is worked out from those and your photos. Change any size here; the cross wall adjusts so the corners still meet.',
     fields: [['', [['S', 'Dragon wall'], ['H', 'Ceiling height'], ['W', 'Window wall'], ['L', 'Desk wall'], ['M', 'Medal wall'], ['c', 'Cross wall']]], ['Doorway', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From cross wall']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From desk wall'], ['winB', 'Up from floor']]]] },
   living: { name: 'Living room', file: 'living-room', size: LIV, need: ['W', 'L', 'H', 'kx', 'dd'], floor: LF, on: LO, wall: LW, newWall: ['E', .4], views: ['From the kitchen', 'From the sofa'],
-    note: 'You measured the 9-foot ceiling, the 57-inch TV, the 61-inch fireplace section, the 98-inch range wall, 13 feet 6 from the open end of the TV wall to the back-door wall, 19 feet from the fireplace face to the sofa wall, and the 12-foot-8 indent with the green picture. The rest is worked out from those and your photos. The kitchen and dining area are included because no wall divides them off.',
+    note: 'You measured the 9-foot ceiling, the 57-inch TV, the 61-inch fireplace section, the 98-inch range wall, 13 feet 6 from the open end of the TV wall to the back-door wall, 19 feet from the fireplace face to the sofa wall, the 12-foot-8 indent with the green picture, and the 7-inch depth of both indents. The rest is worked out from those and your photos. The kitchen and dining area are included because no wall divides them off.',
     fields: [['', [['W', 'TV wall end to back-door wall'], ['F', 'Fireplace face to sofa wall'], ['H', 'Ceiling height'], ['hN', 'Height at sofa wall'], ['M', 'Range wall'], ['kx', 'TV wall end to range wall'], ['dd', 'Dining past TV wall']]], ['Green picture wall', [['gw', 'Indented part'], ['gi', 'Indent depth']]], ['Fireplace wall', [['bW', 'Width'], ['bD', 'Sticks out'], ['bA', 'From open end'], ['gapW', 'Passage width']]], ['Back door', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From sofa wall']]], ['Windows (all three)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['winA', 'Right: from corner'], ['win2A', 'Left: from corner'], ['win3A', 'Side: from TV wall']]]] },
   bedroom: { name: 'Bedroom', file: 'bedroom', size: BED, need: ['W', 'L', 'a', 'b', 'H'], floor: BF, on: BO, wall: BW, newWall: ['S', .5],
     note: 'You measured the bed wall to the door, the closet wall and the ceiling. The rest is worked out from those and your photos. Change any size here; the whiteboard wall, closet wall and nook always add up.',
