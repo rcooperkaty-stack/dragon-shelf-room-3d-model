@@ -1,6 +1,10 @@
 # dragon-shelf-room-3d-model
 
-An interactive floor plan and 3D model of a home office. Drag, turn, resize, add or remove furniture, check clearances, and save layouts.
+An interactive floor plan and 3D model of a home office. Drag, turn, resize, add or remove furniture, check clearances, and save layouts. Removed items go to an inventory you can put back from.
+
+## Use it
+
+Open https://rcooperkaty-stack.github.io/dragon-shelf-room-3d-model/ or run it yourself.
 
 ## Run it
 
@@ -12,7 +16,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. There is no build step. Three.js 0.160.0 loads from the jsDelivr CDN, so you need an internet connection.
 
-Run this way, layouts are saved in the browser and the export buttons are unavailable. As a Claude artifact, layouts are saved with the page and exports work.
+Layouts are saved in the browser you use. In the Claude artifact version they are saved with the page instead.
 
 ## Files
 

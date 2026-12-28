@@ -11,7 +11,7 @@ const valid = s => s && s.room && Array.isArray(s.items) && ['W', 'L', 'S', 'c',
 const snap = () => JSON.stringify(st);
 function push(before) { if (before === snap()) return; past.push(before); if (past.length > 100) past.shift(); future = []; changed(); }
 function edit(fn) { const b = snap(); fn(); push(b); }
-function load(json) { st = typeof json === 'string' ? JSON.parse(json) : json; S = shell(st.room); if (!item(sel)) sel = null; }
+function load(json) { st = typeof json === 'string' ? JSON.parse(json) : json; st.inv ||= []; S = shell(st.room); if (!item(sel)) sel = null; }
 function step(from, to) { if (!from.length) return; to.push(snap()); load(from.pop()); changed(true); }
 function changed() { save(); draw(); }
 function draw() { drawPlan(); view3d?.sync(); panel(); $('undo').disabled = !past.length; $('redo').disabled = !future.length; }
@@ -46,6 +46,23 @@ function settle(i, x, y) {
 }
 function moveTo(i, x, y) {
   withKids(i, () => { if (isWall(i)) { const n = nearestWall(x, y); placeWall(i, n.id, n.s); } else if (i.on || type(i).flat) { i.x = x; i.y = y; } else[i.x, i.y] = settle(i, x, y); });
+}
+// Inventory: removed items keep their spot, and where they sat on whatever held them (rel).
+const stored = id => st.inv.find(i => i.id === id), storedKids = i => st.inv.filter(k => k.on === i.id).flatMap(k => [k, ...storedKids(k)]);
+const wallsKey = () => ['W', 'L', 'S', 'c'].map(k => st.room[k]).join();
+function stash(list) {
+  const g = new Set(list.map(i => i.id));
+  for (const i of list) { i.was = wallsKey(); const p = item(i.on); if (p) { const a = -p.rot * R, x = i.x - p.x, y = i.y - p.y; i.rel = [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), norm(i.rot - p.rot), i.z - top(p)]; } }
+  st.items = st.items.filter(i => !g.has(i.id)); st.inv.push(...list); if (g.has(sel)) sel = null;
+}
+function unstash(i) { // comes back with whatever was on it
+  const list = [i, ...storedKids(i)], g = new Set(list.map(k => k.id)); st.inv = st.inv.filter(k => !g.has(k.id));
+  for (const k of list) {
+    const p = item(k.on), r = k.rel, same = k.was === wallsKey(); delete k.rel; delete k.was; st.items.push(k);
+    if (p && r) { [k.x, k.y] = place(p, r[0], r[1]); k.rot = norm(p.rot + r[2]); k.z = Math.max(0, top(p) + r[3]); }
+    else if (k.on) { delete k.on; k.x = st.room.W * .52; k.y = st.room.L * .45; k.z = 0; drop(k); }
+    else if (isWall(k)) placeWall(k, k.wall, k.s, k.z); else if (isCeil(k)) k.z = st.room.H - k.h; else if (!same && !type(k).flat) [k.x, k.y] = settle(k, k.x, k.y);
+  }
 }
 function drop(i) { // small things land on whatever surface is under them
   if (!type(i).stack) return; const mine = new Set([i.id, ...kids(i).map(k => k.id)]); let b = null;
@@ -92,7 +109,7 @@ function label(i) {
   const cs = corners(i), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]), big = i.w * i.d > 250; if (!big) return '';
   const nice = Math.min(Math.abs(i.rot % 90), 90 - Math.abs(i.rot % 90)) < 8, long = i.w >= i.d ? i.w : i.d, words = i.name.split(', ')[0].split(' '), fs = 2.7;
   let L = [words.join(' ')]; if (L[0].length * fs * .53 > long - 1) { const h = Math.ceil(words.length / 2); L = [words.slice(0, h).join(' '), words.slice(h).join(' ')]; }
-  let a = i.w >= i.d ? -i.rot : -i.rot + 90; a = norm(a); if (a > 90.5) a -= 180; if (a < -89.5) a += 180; if (nice && !type(i).ell && Math.max(...L.map(t => t.length)) * fs * .53 < Math.max(...xs) - Math.min(...xs) - 1) a = 0;
+  let a = i.w >= i.d || type(i).ell ? -i.rot : -i.rot + 90; a = norm(a); if (a > 90.5) a -= 180; if (a < -89.5) a += 180; if (nice && !type(i).ell && Math.max(...L.map(t => t.length)) * fs * .53 < Math.max(...xs) - Math.min(...xs) - 1) a = 0;
   // use the first spot along the item that nothing taller covers
   const len = Math.max(...L.map(t => t.length)) * fs * .5, deep = (L.length * 3) / 2, ax = i.rot * R, lx = a * R, over = st.items.filter(k => k !== i && !isCeil(k) && !isWall(k) && k.z + k.h > i.z + i.h + .3 && (showSmall || !k.on));
   const covered = (x, y) => over.some(k => { const t = k.rot * R, u = (x - k.x) * Math.cos(t) + (y - k.y) * Math.sin(t), v = -(x - k.x) * Math.sin(t) + (y - k.y) * Math.cos(t); return inside(k, u, v); });
@@ -143,7 +160,9 @@ function panel() {
   const el = $('panel'), keep = document.activeElement?.closest?.('#panel') && document.activeElement.id, y = panel.t === tab + sel ? el.scrollTop : 0; panel.t = tab + sel; const i = item(sel);
   if (tab === 'item') el.innerHTML = !i ? `<h2>Nothing selected</h2><p class="dim">Tap anything in the plan or 3D view, or pick it from Items.</p><p class="dim">Drag to move it. In 3D, tap it first, then drag. Things on a desk or shelf travel with it.</p>` : itemPanel(i);
   if (tab === 'add') el.innerHTML = `<h2>Add furniture</h2><p class="dim">It lands in the middle of the room. Then set its real size.</p>` + ADD.map(g => `<h3>${g}</h3><div class="cat">${Object.entries(TYPES).filter(([, t]) => t.add === g).map(([k, t]) => `<button data-add="${k}">${t.name}<small>${t.w} × ${t.d} × ${t.h}"</small></button>`).join('')}</div>`).join('');
-  if (tab === 'list') { const G = [['Furniture and floor', q => !q.on && !isWall(q) && !isCeil(q)], ['On surfaces', q => q.on], ['Walls and ceiling', q => isWall(q) || isCeil(q)]]; el.innerHTML = `<h2>${st.items.length ? st.items.length + ' items' : 'The room is empty'}</h2>${st.items.length ? '<div class="row"><button data-act="clear" class="red">Remove all items</button><button data-act="floor">Keep only walls and ceiling</button></div>' : '<p class="dim">Add furniture to start fresh, or use Undo to bring everything back.</p>'}` + G.filter(([, f]) => st.items.some(f)).map(([n, f]) => `<h3>${n}</h3><div class="list">${st.items.filter(f).map(q => `<button data-pick="${esc(q.id)}" class="${q.id === sel ? 'on' : ''}"><i style="background:${esc(q.c)}"></i>${esc(q.name)}</button>`).join('')}</div>`).join(''); }
+  if (tab === 'inv') { const V = st.inv, row = (q, n) => { const c = V.filter(k => k.on === q.id), m = storedKids(q).length; return `<div class="inv" style="padding-inline-start:${Math.min(n, 3) * 16}px"><i style="background:${esc(q.c)}"></i><span>${esc(q.name)}${m ? `<small>with ${m} thing${m > 1 ? 's' : ''} on it</small>` : ''}</span><button data-back="${esc(q.id)}" aria-label="Put back ${esc(q.name)}">Put back</button><button data-toss="${esc(q.id)}" aria-label="Delete ${esc(q.name)}" title="Delete">✕</button></div>` + c.map(k => row(k, n + 1)).join(''); };
+    el.innerHTML = `<h2>Inventory</h2>${V.length ? `<p class="dim">${V.length} removed item${V.length > 1 ? 's' : ''}. Each goes back where it was, along with anything that was on it.</p><button class="wide" data-act="allback">Put everything back</button>${V.filter(q => !stored(q.on)).map(q => row(q, 0)).join('')}` : '<p class="dim">Nothing here yet. Anything you remove from the room is kept here so you can put it back.</p>'}`; }
+  if (tab === 'list') { const G = [['Furniture and floor', q => !q.on && !isWall(q) && !isCeil(q)], ['On surfaces', q => q.on], ['Walls and ceiling', q => isWall(q) || isCeil(q)]]; el.innerHTML = `<h2>${st.items.length ? st.items.length + ' items' : 'The room is empty'}</h2>${st.items.length ? '<div class="row"><button data-act="clear" class="red">Remove all items</button><button data-act="floor">Keep only walls and ceiling</button></div>' : `<p class="dim">${st.inv.length ? 'Your things are in Inventory. Put them back from there, or add new furniture.' : 'Add furniture to start fresh.'}</p>`}` + G.filter(([, f]) => st.items.some(f)).map(([n, f]) => `<h3>${n}</h3><div class="list">${st.items.filter(f).map(q => `<button data-pick="${esc(q.id)}" class="${q.id === sel ? 'on' : ''}"><i style="background:${esc(q.c)}"></i>${esc(q.name)}</button>`).join('')}</div>`).join(''); }
   if (tab === 'room') { const r = st.room; el.innerHTML = `<h2>Room size</h2><p>You measured the dragon, window and medal walls and the ceiling. The rest is worked out from those and your photos. Change any size here; the cross wall adjusts so the corners still meet.</p>
     <div class="g2">${num('r-S', 'Dragon wall', r.S)}${num('r-H', 'Ceiling height', r.H)}${num('r-W', 'Window wall', r.W)}${num('r-L', 'Desk wall', r.L)}${num('r-M', 'Medal wall', S.walls.W.len)}${num('r-c', 'Cross wall', r.c)}</div><h3>Doorway</h3><div class="g2">${num('r-doorW', 'Width', r.doorW)}${num('r-doorH', 'Height', r.doorH)}${num('r-doorA', 'From cross wall', r.doorA)}</div><h3>Window</h3><div class="g2">${num('r-winW', 'Width', r.winW)}${num('r-winH', 'Height', r.winH)}${num('r-winA', 'From desk wall', r.winA)}${num('r-winB', 'Up from floor', r.winB)}</div>
     <dl><dt>Doorway wall</dt><dd>${ft(S.walls.D.len)}</dd><dt>Floor area</dt><dd>${Math.round(Math.abs(S.P.reduce((a, p, k) => a + p[0] * S.P[(k + 1) % 6][1] - S.P[(k + 1) % 6][0] * p[1], 0)) / 288)} sq ft</dd></dl>`; }
@@ -163,12 +182,15 @@ const pan = $('panel');
 pan.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !ready) return; const d = b.dataset, i = item(sel);
   if (d.add) edit(() => { const q = TYPES[d.add], id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n = { id, t: d.add, name: q.name, w: q.w, d: q.d, h: q.h, c: q.c, x: st.room.W * .52, y: st.room.L * .45, rot: 0, z: 0 }; if (q.kind === 'wall') placeWall(n, 'W', S.walls.W.len * .5, 48); st.items.push(n); sel = id; tab = 'item'; hint(`${q.name} added. Drag it into place.`); });
   else if (d.pick) select(d.pick); else if (d.turn) edit(() => turn(i, i.rot + +d.turn)); else if (d.open) openCopy(d.open); else if (d.del) ask('Delete this saved copy?', 'Delete', () => delCopy(d.del));
+  else if (d.back) { const q = stored(d.back), n = 1 + storedKids(q).length; edit(() => { unstash(q); sel = q.id; }); const o = hits(q); hint(`${q.name} is back${n > 1 ? ` with ${n - 1} thing${n > 2 ? 's' : ''} on it` : ''}.${o.length ? ` It overlaps ${o[0].name}.` : ''}`); }
+  else if (d.toss) { const q = stored(d.toss), k = storedKids(q), g = new Set([q, ...k].map(x => x.id)); ask(`Delete ${q.name}${k.length ? ` and the ${k.length} thing${k.length > 1 ? 's' : ''} on it` : ''} for good? You can still undo this.`, 'Delete', () => edit(() => { st.inv = st.inv.filter(x => !g.has(x.id)); })); }
+  else if (d.act === 'allback') { edit(() => { while (st.inv.length) unstash(st.inv.find(q => !stored(q.on))); }); hint('Everything is back in the room.'); }
   else if (d.act === 'rm') remove(i); else if (d.act === 'dup') edit(() => { const map = {}, all = [i, ...kids(i)].map(q => { const n = { ...q, id: 'n' + Math.random().toString(36).slice(2, 10) }; map[q.id] = n.id; return n; }); all.forEach((n, k) => { if (k) n.on = map[n.on]; n.x += 6; n.y -= 6; }); if (isWall(i)) placeWall(all[0], i.wall, i.s + i.w + 2, i.z); st.items.push(...all); sel = all[0].id; });
-  else if (d.act === 'clear') ask(`Remove all ${st.items.length} items, including what hangs on the walls and ceiling? You can undo this.`, 'Remove all', () => { edit(() => { st.items = []; sel = null; }); hint('Room emptied. Undo brings it all back.'); });
-  else if (d.act === 'floor') ask('Remove everything except what is on the walls, shelves and ceiling? You can undo this.', 'Remove', () => { edit(() => { const root = i => { while (item(i.on)) i = item(i.on); return i; }, keep = st.items.filter(i => isWall(root(i)) || isCeil(i)); st.items = keep; sel = null; }); hint('Floor cleared. Undo brings it back.'); });
-  else if (d.act === 'reset') ask('Put everything back to the way it looks in the photos? You can undo this.', 'Reset', () => { edit(() => load(today())); }); else if (d.act === 'keep') keepCopy(); else if (d.act) exportAs(d.act); });
+  else if (d.act === 'clear') ask(`Move all ${st.items.length} items to the inventory, including what hangs on the walls and ceiling?`, 'Remove all', () => { edit(() => stash([...st.items])); hint('Room emptied. Everything is in Inventory.'); });
+  else if (d.act === 'floor') ask('Move everything to the inventory except what is on the walls, shelves and ceiling?', 'Remove', () => { edit(() => { const root = i => { while (item(i.on)) i = item(i.on); return i; }, go = st.items.filter(i => !isWall(root(i)) && !isCeil(i)); stash(go); }); hint('Floor cleared. It is all in Inventory.'); });
+  else if (d.act === 'reset') ask('Put everything back to the way it looks in the photos? Furniture you added moves to the inventory. You can undo this.', 'Reset', () => { edit(() => { const t = today(), g = new Set(t.items.map(q => q.id)); stash([...st.items]); t.inv = st.inv.filter(q => !g.has(q.id)); load(t); }); }); else if (d.act === 'keep') keepCopy(); else if (d.act) exportAs(d.act); });
 function turn(i, a) { withKids(i, () => { i.rot = norm(a); if (!i.on && !type(i).flat && !isCeil(i))[i.x, i.y] = settle(i, i.x, i.y); }); }
-function remove(i) { if (!i) return; edit(() => { const g = new Set([i.id, ...kids(i).map(k => k.id)]); st.items = st.items.filter(k => !g.has(k.id)); sel = null; }); hint(`${i.name} removed. Undo brings it back.`); }
+function remove(i) { if (!i) return; edit(() => stash([i, ...kids(i)])); hint(`${i.name} moved to Inventory.`); }
 let spin = null;
 pan.addEventListener('input', e => { const i = item(sel); if (e.target.id === 'l-name') panel.draft = e.target.value; if (i && e.target.id === 'i-spin' && ready) { spin ||= snap(); withKids(i, () => i.rot = +e.target.value); $('i-rot').value = e.target.value; drawPlan(); view3d?.sync(); } });
 pan.addEventListener('change', e => { const id = e.target.id, v = e.target.value, n = parseFloat(v), i = item(sel); if (!ready) return;
@@ -202,6 +224,7 @@ function ask(q, yes, fn) { $('askq').textContent = q; $('askyes').textContent = 
 let store = null, saved = [], timer = 0, busy = false, dirty = false; const LK = 'room-planner-v1', status = t => $('status').textContent = t;
 const local = { get() { try { return JSON.parse(localStorage.getItem(LK)) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem(LK, JSON.stringify(o)); return true; } catch { return false; } } };
 function save() { if (!ready) return; dirty = true; status('Saving…'); clearTimeout(timer); timer = setTimeout(flush, 700); }
+addEventListener('pagehide', () => flush()); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); // leaving: do not wait for the timer
 async function flush() { if (busy || !dirty) return; busy = true; dirty = false; const data = snap(); try { if (store) await store.doc('layouts/working').set({ name: 'Working layout', data, at: Date.now() }); else if (!local.set({ working: data, saved })) throw 0; status('Saved'); } catch { status('Not saved'); hint('Could not save just now. Your next change will try again.'); } busy = false; if (dirty) flush(); }
 async function keepCopy() { const name = ($('l-name').value || '').trim() || `Layout ${saved.length + 1}`, l = { id: 'c' + Date.now().toString(36), name, data: snap(), at: Date.now() }; try { if (store) await store.doc('layouts/' + l.id).set({ name, data: l.data, at: l.at }); saved.push(l); if (!store && !local.set({ working: l.data, saved })) throw 0; panel.draft = ''; panel(); hint(`Saved “${name}”.`); } catch { saved = saved.filter(x => x !== l); hint('That copy could not be saved.'); } }
 function openCopy(id) { const l = saved.find(x => x.id === id); try { const s = JSON.parse(l.data); if (!valid(s)) throw 0; edit(() => { load(s); vb = null; }); hint(`Opened “${l.name}”. Undo goes back.`); } catch { hint('That copy could not be read.'); } }
@@ -216,8 +239,9 @@ async function boot(hot) {
   ready = true; status(store ? 'Saves automatically' : 'Saved in this browser'); draw();
   try { window.claude?.hot?.snapshot(() => ({ st: snap() })); } catch { /* not offered */ }
 }
+const browserSave = { save({ filename, data }) { const a = document.createElement('a'), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: filename.endsWith('svg') ? 'image/svg+xml' : 'model/stl' })); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
 async function exportAs(k) {
-  const dl = await Promise.resolve(window.claude?.use?.('downloads')).catch(() => null); if (!dl) return hint('Downloads are not available in this view.');
+  const dl = !window.claude ? browserSave : await Promise.resolve(window.claude?.use?.('downloads')).catch(() => null); if (!dl) return hint('Downloads are not available in this view.');
   try { let filename, data;
     if (k === 'svg') { const keep = [vb, sel]; vb = null; sel = null; drawPlan(); const c = svg.cloneNode(true), cs = getComputedStyle(document.documentElement), q = document.createElement('i'); document.body.append(q); let s = new XMLSerializer().serializeToString(c); for (const v of ['bg', 'ink', 'dim', 'floor', 'plank', 'red']) { q.style.color = `var(--${v})`; s = s.replaceAll(`var(--${v})`, getComputedStyle(q).color); } q.style.color = 'var(--ink)'; s = s.replace(/>/, `><style>.s{stroke:${getComputedStyle(q).color};stroke-width:.35}text{font-family:sans-serif}</style>`); q.remove();[vb, sel] = keep; drawPlan(); filename = 'office-floor-plan.svg'; data = s; }
     else if (!view3d) return hint('The 3D view is not running.'); else if (k === 'png') { filename = 'office-3d.png'; data = await view3d.png(); } else { filename = 'office-3d-model.stl'; data = await view3d.stl(); }

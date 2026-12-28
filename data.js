@@ -224,5 +224,5 @@ export function today() {
     put(k, t, { on: p, x: P.x + ax * Math.cos(a) + fr * Math.sin(a), y: P.y + ax * Math.sin(a) - fr * Math.cos(a), rot: P.rot + r, z: P.z + (TYPES[P.t].top || P.h), ...o });
   }
   by.keyboard.z += .2; by.mouse.z += .2;
-  return { v: 1, room, items };
+  return { v: 1, room, items, inv: [] };
 }
