@@ -1,12 +1,16 @@
 // All lengths are inches. Plan axes: x runs west to east, y runs south (dragon-shelf wall) to north (window wall).
 // rot is counter-clockwise degrees; at 0 an item faces south. Wall items use {wall, s, z} instead of x/y/rot.
 export const ROOM = { W: 132, L: 130.3, S: 65, c: 26.66, H: 96, doorA: 7, doorW: 50, doorH: 88, winA: 9.7, winW: 39, winB: 19, winH: 58 };
+// The bedroom is an L: a main room W x L, plus an entry nook a deep and b wide at its south-west corner, where x runs negative.
+// doorA: bed-wall corner to the entry door.  closA: window wall to the closet door.
+export const BED = { kind: 'bedroom', W: 126, L: 123, a: 28.5, b: 45, H: 96, doorA: 126, doorW: 26.4, doorH: 80, closA: 25, closW: 24, closH: 80, winA: 62.5, winW: 33, winB: 24.7, winH: 53, doorOpen: false };
 
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
-// stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
+// soft: may hang over other things.  stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
 const T = (name, w, d, h, c, o = {}) => ({ name, w, d, h, c, ...o });
 // An L-desk's footprint in its own axes (u right, v toward the back): arm depths, and the parts that can bump into things.
 export const ell = i => {
+  if (i.t === 'hutch') { const w = i.w / 2, d = i.d / 2, r = w - i.w * .222, f = d - i.d * .82, k = 33 / 74 * i.h, t = 40.5 / 74 * i.h; return { m: -d, r: -w, tower: [r, f, w, d], line: [[-w, -d], [r, -d], [r, f], [w, f], [w, d], [-w, d]], parts: [[-w, -d, r, d, k, t], [-w, -d, -w + 1.2, d, 0, k], [r, f, w, d, 0, i.h]] }; }
   const x = i.w / 65.125, y = i.d / 68.75, z = i.h / 29.625, w = i.w / 2, d = i.d / 2, m = d - 29.5 * y, r = w - 23.5 * x, k = 24.875 * z;
   return { m, r, line: [[-w, m], [r, m], [r, -d], [w, -d], [w, d], [-w, d]], parts: [
     [-w, m, w, d, k, i.h], [r, -d, w, m, k, i.h], // tops, with the knee space open below
@@ -47,6 +51,17 @@ export const TYPES = {
   tread: T('Treadmill', 60, 21, 6, '#2a2b2e', { add: 'Fitness' }),
   bench: T('Weight bench', 48, 18, 18, '#26262a', { add: 'Fitness', surf: 1 }),
   rack: T('Dumbbell rack', 18, 14, 46, '#26262a', { add: 'Fitness' }),
+  hutch: T('Desk with shelf tower', 51, 22.2, 74, '#c9a67c', { add: 'Desks and tables', surf: 1, ell: 1, top: 40.5 }),
+  drafting: T('Tall mesh chair', 26, 26, 44, '#1c1d20', { add: 'Seating', surf: 1, top: 26 }),
+  brimnes: T('Four-drawer chest', 30.75, 18.1, 48.9, '#f3f2ee', { add: 'Storage', surf: 1 }),
+  night: T('Nightstand', 26, 20, 24.5, '#dcb27c', { add: 'Storage', surf: 1 }),
+  books: T('Rolling book cart', 16.2, 11.5, 30, '#a3803f', { add: 'Storage', surf: 1 }),
+  quilt: T('Bed with quilts', 40, 82, 25, '#f2c9ba', { add: 'Beds', surf: 1 }),
+  tlamp: T('Table lamp', 9.5, 9.5, 20, '#8f9094', { add: 'Decor', stack: 1, round: 1 }),
+  ivy: T('Ivy garland', 72, 3, 14, '#3d6b3f', { add: 'Decor', kind: 'wall', soft: 1 }),
+  plush: T('Plush toy', 9, 8, 8, '#ef7f8d', { add: 'Decor', stack: 1 }),
+  stand: T('Music stand', 21, 20, 56, '#1d1e21', { add: 'Decor', open: 1 }),
+  purifier: T('Air purifier', 18.5, 11.5, 27, '#7a6553', { add: 'Decor', surf: 1 }),
   custom: T('Custom box', 24, 18, 30, '#d7a23c', { add: 'Anything else', surf: 1, m: 'box' }),
   // things that are only in the room today
   waterfall: T('Desk', 42, 20, 30.5, '#cfa574', { surf: 1, open: 1 }),
@@ -99,6 +114,24 @@ export const TYPES = {
   drawing: T('Hand-drawn picture', 8.5, 0.3, 11, '#f7f6f2', { kind: 'wall' }),
   cross: T('Carved cross', 7.5, 1, 12, '#8d4f32', { kind: 'wall' }),
   medals: T('Race medals', 15, 2, 24, '#7a4fa0', { kind: 'wall' }),
+  // things that are only in the bedroom today
+  ivydoor: T('Ivy around the door', 43, 3, 25, '#3d6b3f', { kind: 'wall', soft: 1 }),
+  sign: T('Quote sign', 11.5, 1.4, 18.6, '#5a3d29', { kind: 'wall' }),
+  whitebd: T('Whiteboard and photos', 34.5, 1, 28, '#f7f7f5', { kind: 'wall' }),
+  flower: T('Metal flower', 8, 1.6, 8, '#8d8d88', { kind: 'wall' }),
+  pillow: T('Pillow', 24, 9, 13, '#dfe3d8', { stack: 1 }),
+  purse: T('Purse', 11, 8, 2.5, '#3a322d', { stack: 1 }),
+  softbag: T('Soft tote bag', 13, 9, 15, '#b3202f', { stack: 1 }),
+  gift: T('Gift bag', 8, 4.5, 10, '#c22b2f', { stack: 1 }),
+  blanket: T('Fleece blanket', 26, 9, 12, '#2f8a4c', { stack: 1 }),
+  geode: T('Geode', 4, 4, 3, '#8a7a72', { stack: 1 }),
+  pencup: T('Cup of pens', 4, 4, 8, '#3c3f42', { stack: 1, round: 1 }),
+  shroom: T('Mushroom figure', 3, 3, 4, '#c23a30', { stack: 1, round: 1 }),
+  trophy: T('Trophy', 3.5, 3.5, 9, '#d0a63c', { stack: 1 }),
+  puppet: T('Sitting figurine', 3.5, 4, 7, '#7a2b24', { stack: 1 }),
+  gamepad: T('Game controller', 6.4, 4, 2, '#f2f2f0', { stack: 1 }),
+  organizer: T('Small drawer box', 9, 6, 4.5, '#dcdedd', { stack: 1 }),
+  smoke: T('Smoke detector', 5, 5, 1.6, '#f6f6f3', { kind: 'ceil', round: 1 }),
   fan: T('Ceiling fan', 50, 50, 19, '#8d8a85', { kind: 'ceil', round: 1 }),
   vent: T('Ceiling vent', 12, 5, 0.5, '#f1f1ee', { kind: 'ceil' }),
 };
@@ -193,15 +226,110 @@ const WL = [
   ['cross', 'cross', 'C', 57.6, -9.4, 55],
 ];
 
+// ---------- the bedroom ----------
+const BF = [
+  ['bed', 'quilt', 80, 21, -90],
+  ['night', 'night', 111, 57, -90, { name: 'Maple nightstand' }],
+  ['chair', 'drafting', 104.5, 86.4, -100],
+  ['desk', 'hutch', 100.5, 111.9, 0],
+  ['books', 'books', 66.4, 114.4, 0],
+  ['stand', 'stand', 46, 106.5, 0, { name: 'Music stand and sweatshirt' }],
+  ['redbag', 'softbag', 39.8, 117, 0, { name: 'Red tote bag', w: 14, d: 10 }],
+  ['whitebag', 'softbag', 53, 116, 20, { name: 'Plastic bags', w: 8, d: 7, h: 10, c: '#ecebe8' }],
+  ['chest', 'brimnes', 16.1, 112.9, 0, { name: 'White chest' }],
+  ['purifier', 'purifier', 6.2, 64, 90],
+  ['navy', 'backpack', 31.6, 6.3, 180, { name: 'Navy backpack', w: 12.4, c: '#1d2c4e', h: 20 }],
+  ['black', 'backpack', 18.6, 6.3, 180, { name: 'Black backpack', w: 12.4, h: 20 }],
+  ['canvas', 'softbag', 29, 17, 170, { name: 'Canvas tote', w: 11, d: 7, h: 9, c: '#ddd2bb' }],
+  ['floorbook', 'book', 110.5, 106, 0, { name: 'Book', c: '#2a3658', w: 6, d: 8.5 }],
+  ['fan', 'fan', 61, 61, 0, { w: 52, d: 52, h: 27, z: 69 }],
+  ['vent', 'vent', 45, 92, 0],
+  ['smoke', 'smoke', -7, 30, 0],
+];
+const BO = [
+  ['monitor', 'monitor', 'desk', -14, 0, 0, { w: 23.6, h: 19.5 }],
+  ['laptop', 'laptop', 'desk', -7, 6, 0],
+  ['bottle', 'tumbler', 'desk', -21.5, 7, 0, { name: 'Water bottle', h: 10.5, c: '#24485a' }],
+  ['charger', 'dock', 'desk', -16.5, 7.5, 0, { name: 'Phone charger', w: 3.5, d: 3, h: 6 }],
+  ['deskbooks', 'book', 'desk', -21, -3, 5, { name: 'Books', h: 2.4, w: 7, d: 9 }],
+  ['cube', 'router', 'desk', -1, -5, 0, { name: 'Power strip tower', w: 3.6, d: 3.6, h: 5 }],
+  ['mouse', 'mouse', 'desk', 3, 6, 10, { c: '#b9a3cf' }],
+  ['tumbler', 'tumbler', 'desk', 5, 2, 0, { c: '#a9a3ad' }],
+  ['speaker', 'bottle', 'desk', 8, -2, 0, { name: 'Round speaker', w: 3, d: 3, h: 7, c: '#3c9a86' }],
+  ['hairbrush', 'brush', 'desk', 8, 7, 30],
+  ['pens', 'pencup', 'desk', 19, 2, 0],
+  ['smallbox', 'box', 'desk', 18, 6, 0, { name: 'White box', w: 5, d: 4, h: 2, c: '#f1f0ec' }],
+  ['lotion', 'bottle', 'desk', 23, 4, 0, { name: 'Pump bottle', w: 2.6, d: 2.6, h: 8, c: '#f3e9e2' }],
+  ['glasses', 'purse', 'desk', -16.5, 6, 0, { name: 'Glasses case', w: 6.5, d: 3, h: 2.4, c: '#8a5230', z: 34.2 }],
+  ['whitebox', 'box', 'desk', -22, 4, 0, { name: 'Box', w: 4.5, d: 6, h: 4, c: '#efeeea', z: 34.2 }],
+  ['gamepad', 'gamepad', 'desk', -5.5, 7, 0, { z: 34.2 }],
+  ['tablet', 'laptop', 'desk', 5, 3, 8, { name: 'Tablet', h: 0.5, z: 34.2 }],
+  ['shroom1', 'shroom', 'desk', 17.5, 5, 0, { name: 'Mushroom, wood', c: '#c69a63', z: 58.4 }],
+  ['shroom2', 'shroom', 'desk', 18, 1, 0, { name: 'Mushroom, white', c: '#eceae4', z: 58.4 }],
+  ['shroom3', 'shroom', 'desk', 20, -3, 0, { name: 'Mushroom, red', z: 58.4, h: 5, w: 4, d: 4 }],
+  ['trophy', 'trophy', 'desk', 20, -5, 0, { z: 74 }],
+  ['puppet', 'puppet', 'desk', 22, 4, 0, { z: 74 }],
+  ['lamp', 'tlamp', 'night', -7, -5, 0],
+  ['frog', 'plush', 'night', -2.5, 4, 0, { name: 'Pink frog plush' }],
+  ['bird', 'plush', 'night', 4, -2.5, 0, { name: 'Bird plush', c: '#3a4b4a', w: 6.5, d: 6 }],
+  ['geode1', 'geode', 'night', -9.5, 2, 0, { name: 'Geode, back' }],
+  ['geode2', 'geode', 'night', -10, 6.5, 40, { name: 'Geode, front', c: '#b09074' }],
+  ['novels', 'book', 'night', 7.5, 5, 4, { name: 'Books', c: '#1f1e22', w: 9, d: 6.5, h: 2 }],
+  ['pillow', 'pillow', 'bed', 13, -30, 0],
+  ['deer', 'plush', 'bed', 1, -17, -20, { name: 'Deer plush', c: '#b98352', w: 13, d: 11, h: 9 }],
+  ['elephant', 'plush', 'bed', 14, -13, 90, { name: 'Purple plush, large', c: '#8f7fc0', w: 15, d: 10, h: 11 }],
+  ['bluebird', 'plush', 'bed', 14, 3, 90, { name: 'Blue plush', c: '#7fb2de', w: 14, d: 10, h: 9 }],
+  ['grape', 'plush', 'bed', 15, 16, 90, { name: 'Purple plush, small', c: '#74439c', w: 10, d: 8, h: 7 }],
+  ['purse', 'purse', 'bed', -4, 22, 60],
+  ['blanket', 'blanket', 'chair', 0, -6, 0],
+  ['gift', 'gift', 'chair', -1, 3, 0],
+  ['plushred', 'plush', 'chest', -10, 1, 0, { name: 'Red and white plush', c: '#d2434c', w: 6, d: 5, h: 5 }],
+  ['scissors', 'pencup', 'chest', -7, -4, 0, { name: 'Cup with scissors', w: 4, d: 4, h: 6 }],
+  ['organizer', 'organizer', 'chest', 1, -4, 0],
+  ['chestcup', 'pencup', 'chest', 11, 1, 0, { name: 'Black pen cup', w: 3, d: 3, h: 5 }],
+  ['blackbox', 'box', 'chest', 7.5, -5, 0, { name: 'Small black box', w: 5, d: 3.5, h: 3.5, c: '#222428' }],
+];
+const BW = [
+  ['ivyBed', 'ivy', 'S', 82.8, 0, 81, { name: 'Ivy, bed wall', w: 80 }],
+  ['ivyBoard', 'ivy', 'E', 0, 38, 81, { name: 'Ivy, whiteboard wall', w: 75 }],
+  ['ivyTower', 'ivy', 'E', 0, 99.5, 81, { name: 'Ivy, above the shelf tower', w: 46 }],
+  ['ivyDoor', 'ivydoor', 'W', 0, 83.6, 61.5, { name: 'Ivy around the closet door' }],
+  ['mirror', 'mirror', 'W', 0, 84.6, 22.5, { name: 'Over-the-door mirror', w: 14, h: 49, d: 1.6 }],
+  ['sign', 'sign', 'W', 0, 57.6, 49.6],
+  ['whiteboard', 'whitebd', 'E', 0, 86.8, 37.8],
+  ['flower1', 'flower', 'N', 16.4, 0, 73.2, { name: 'Metal flower, silver', w: 10, h: 10 }],
+  ['flower2', 'flower', 'N', 8.3, 0, 65.6, { name: 'Metal flower, green', c: '#3f7560' }],
+  ['flower3', 'flower', 'N', 16.7, 0, 62.2, { name: 'Metal flower, cream', c: '#cbb995' }],
+  ['flower4', 'flower', 'N', 24.8, 0, 67.8, { name: 'Metal flower, pink', c: '#b76f7c', w: 6.6, h: 6.6 }],
+];
+
+// Everything that differs between rooms. fields: [group, [room key, label] pairs]; M is always the main west wall.
+export const ROOMS = {
+  office: { name: 'Home office', file: 'office', size: ROOM, need: ['W', 'L', 'S', 'c', 'H'], floor: F, on: O, wall: WL, newWall: ['W', .5],
+    note: 'You measured the dragon, window and medal walls and the ceiling. The rest is worked out from those and your photos. Change any size here; the cross wall adjusts so the corners still meet.',
+    fields: [['', [['S', 'Dragon wall'], ['H', 'Ceiling height'], ['W', 'Window wall'], ['L', 'Desk wall'], ['M', 'Medal wall'], ['c', 'Cross wall']]], ['Doorway', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From cross wall']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From desk wall'], ['winB', 'Up from floor']]]] },
+  bedroom: { name: 'Bedroom', file: 'bedroom', size: BED, need: ['W', 'L', 'a', 'b', 'H'], floor: BF, on: BO, wall: BW, newWall: ['S', .5],
+    note: 'You measured the bed wall to the door, the closet wall and the ceiling. The rest is worked out from those and your photos. Change any size here; the whiteboard wall, closet wall and nook always add up.',
+    fields: [['', [['W', 'Window wall'], ['H', 'Ceiling height'], ['L', 'Whiteboard wall'], ['M', 'Closet wall'], ['b', 'Entry nook width'], ['a', 'Entry nook depth']]], ['Entry door', [['doorA', 'Bed corner to door'], ['doorW', 'Width'], ['doorH', 'Height']]], ['Closet door', [['closA', 'From window wall'], ['closW', 'Width'], ['closH', 'Height']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From whiteboard wall'], ['winB', 'Up from floor']]]] },
+};
+
+// Walls in order round the room (inside on the left). open: holes, s along the wall from a. part: does not span the whole room, so only its own stretch blocks.
 export function shell(r) {
-  const k = Math.SQRT1_2, Dx = r.W - r.S, Cx = Dx - r.c * k, Cy = -r.c * k;
-  const P = [[r.W, 0], [r.W, r.L], [0, r.L], [0, Cy + Cx], [Cx, Cy], [Dx, 0]];
-  const names = ['E', 'N', 'W', 'D', 'C', 'S'], titles = { E: 'desk wall', N: 'window wall', W: 'medal wall', D: 'doorway wall', C: 'cross wall', S: 'dragon wall' };
+  let P, names, titles; const bed = r.kind === 'bedroom';
+  if (bed) { P = [[r.W, 0], [r.W, r.L], [0, r.L], [0, r.b], [-r.a, r.b], [-r.a, 0]]; names = ['E', 'N', 'W', 'C', 'A', 'S']; titles = { E: 'whiteboard wall', N: 'window wall', W: 'closet wall', C: 'nook wall', A: 'end wall of the nook', S: 'bed wall' }; }
+  else {
+    const k = Math.SQRT1_2, Dx = r.W - r.S, Cx = Dx - r.c * k, Cy = -r.c * k;
+    P = [[r.W, 0], [r.W, r.L], [0, r.L], [0, Cy + Cx], [Cx, Cy], [Dx, 0]]; names = ['E', 'N', 'W', 'D', 'C', 'S']; titles = { E: 'desk wall', N: 'window wall', W: 'medal wall', D: 'doorway wall', C: 'cross wall', S: 'dragon wall' };
+  }
   const walls = {};
   names.forEach((n, i) => {
     const a = P[i], b = P[(i + 1) % 6], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], v = [-u[1], u[0]];
-    walls[n] = { id: n, title: titles[n], a, b, len, u, n: v, rot: Math.atan2(v[0], -v[1]) * 180 / Math.PI };
+    walls[n] = { id: n, title: titles[n], a, b, len, u, n: v, rot: Math.atan2(v[0], -v[1]) * 180 / Math.PI, open: [], fix: [], part: (bed ? ['W', 'C'] : ['C', 'S', 'D']).includes(n) };
   });
+  walls.N.open.push({ kind: 'window', name: 'Window', s0: r.winA, s1: r.winA + r.winW, z0: r.winB, z1: r.winB + r.winH });
+  const D = bed ? walls.S : walls.D, d1 = D.len - r.doorA; D.open.push({ kind: bed ? 'door' : 'gap', name: bed ? 'Door' : 'Doorway', s0: d1 - r.doorW, s1: d1, z0: 0, z1: r.doorH, panels: 5, ajar: !!r.doorOpen });
+  if (bed) { walls.W.open.push({ kind: 'door', name: 'Closet', s0: r.closA, s1: r.closA + r.closW, z0: 0, z1: r.closH, panels: 2 }); D.fix.push(['switch', d1 + 11, 42.5], ['outlet', d1 + 28.3, 13.7]); walls.C.fix.push(['outlet', walls.C.len * .62, 13.7]); }
+  else walls.C.fix.push(['switch', walls.C.len * .44, 42.5]);
   const T = 4.5; // wall thickness, mitred outward
   names.forEach((n, i) => {
     const w = walls[n], p = walls[names[(i + 5) % 6]], m = (p, q) => { const d = 1 + p.n[0] * q.n[0] + p.n[1] * q.n[1]; return [-(p.n[0] + q.n[0]) * T / d, -(p.n[1] + q.n[1]) * T / d]; };
@@ -209,9 +337,19 @@ export function shell(r) {
   });
   return { P, walls, T };
 }
-
-export function today() {
-  const room = { ...ROOM }, S = shell(room), items = [], by = {};
+// Wall lengths that depend on each other: one always follows from the others.
+export function solve(room, k, v) {
+  const r = { ...room }, M = k === 'M' ? v : shell(room).walls.W.len, q = Math.SQRT2; if (k !== 'M') r[k] = v;
+  if (r.kind === 'bedroom') { if (k === 'M' || k === 'b') r.L = M + r.b; else if (k === 'L') r.b = r.L - M; else if (k === 'W') r.doorA += v - room.W; }
+  else if (k === 'c') r.L = M + r.W - r.S - q * r.c; else if (['W', 'L', 'S', 'M'].includes(k)) r.c = (M + r.W - r.S - r.L) / q;
+  return r;
+}
+export function fits(r) {
+  const w = shell(r).walls; if (r.L < 60 || w.W.len < 10) return false;
+  return r.kind === 'bedroom' ? r.b >= 12 && r.a >= 4 && r.doorA > 2 && r.doorA + r.doorW < w.S.len - .5 && r.closA + r.closW < w.W.len - .5 : r.c >= 4 && r.c <= 90 && r.W - r.S - r.c * Math.SQRT1_2 >= 16;
+}
+export function today(id = 'office') {
+  const { size, floor: F, on: O, wall: WL } = ROOMS[id], room = { ...size }, S = shell(room), items = [], by = {};
   const put = (id, t, o) => { const q = TYPES[t], it = { id, t, name: q.name, w: q.w, d: q.d, h: q.h, c: q.c, x: 0, y: 0, rot: 0, z: 0, ...o }; items.push(it); return by[id] = it; };
   for (const [k, t, wall, x, y, z, o] of WL) {
     const w = S.walls[wall], d = TYPES[t].d;
@@ -223,6 +361,6 @@ export function today() {
     const P = by[p], a = P.rot * Math.PI / 180;
     put(k, t, { on: p, x: P.x + ax * Math.cos(a) + fr * Math.sin(a), y: P.y + ax * Math.sin(a) - fr * Math.cos(a), rot: P.rot + r, z: P.z + (TYPES[P.t].top || P.h), ...o });
   }
-  by.keyboard.z += .2; by.mouse.z += .2;
+  if (by.keyboard) { by.keyboard.z += .2; by.mouse.z += .2; }
   return { v: 1, room, items, inv: [] };
 }

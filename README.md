@@ -1,6 +1,6 @@
 # dragon-shelf-room-3d-model
 
-An interactive floor plan and 3D model of a home office. Drag, turn, resize, add or remove furniture, check clearances, and save layouts. Removed items go to an inventory you can put back from.
+An interactive floor plan and 3D model of a home office and a bedroom. Pick the room at the top left; each keeps its own furniture, inventory and saved layouts. Drag, turn, resize, add or remove furniture, check clearances, and save layouts. Removed items go to an inventory you can put back from.
 
 ## Use it
 
@@ -22,7 +22,7 @@ Layouts are saved in the browser you use. In the Claude artifact version they ar
 
 | File | What it holds |
 |---|---|
-| `data.js` | Room size, furniture catalog, and where everything sits today (inches) |
+| `data.js` | Room sizes and shapes, furniture catalog, and where everything sits today (inches) |
 | `app.js` | Floor plan, side panel, editing, undo and saving |
 | `view3d.js` | 3D scene, camera views, and dragging in 3D |
 | `models.js` | The 3D shape of each item |
@@ -31,5 +31,13 @@ Layouts are saved in the browser you use. In the Claude artifact version they ar
 
 ## Measurements
 
+### Home office
+
 Measured: dragon wall 65", medal wall 101", window wall 132", ceiling 96".
 Estimated from photos: desk wall (about 130"), cross wall (about 27"), doorway, window, and furniture sizes and positions.
+
+### Bedroom
+
+Measured: bed wall from the corner to the door 126", closet wall 78", desktop 46" long, ceiling 96".
+
+Estimated from photos: whiteboard wall (about 123"), entry nook (about 45" by 28"), doors, window, and furniture sizes and positions. The chest and air purifier use the makers' sizes for the models they look like.
