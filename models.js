@@ -41,6 +41,8 @@ const matTex = () => _mat ||= mat2(canvas(620, 240, c => {
   c.fillStyle = '#ab1230'; c.fillRect(0, 0, 620, 240); c.lineWidth = 10;
   for (const [x, y, r, q] of [[70, 120, 130, 90], [470, 116, 74, 52]]) { c.fillStyle = '#ab1230'; c.beginPath(); c.ellipse(x, y, r, q, 0, 0, 7); c.fill(); c.strokeStyle = '#151515'; c.lineWidth = 14; c.stroke(); c.strokeStyle = '#c7a45f'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff'; c.font = `900 ${q * 1.15}px Georgia`; c.textAlign = 'center'; c.fillText('SF', x, y + q * .4); }
 }));
+const woods = new Map(), wood = (c, up = 0) => { const k = c + up; if (!woods.has(k)) { const t = canvas(512, 512, x => { x.fillStyle = c; x.fillRect(0, 0, 512, 512); if (up) { x.translate(512, 0); x.rotate(Math.PI / 2); }
+  for (let n = 0; n < 150; n++) { const y = (n * 137.5) % 512, a = 4 + (n * 7) % 9; x.strokeStyle = shade(c, n % 3 ? -.22 : .2); x.globalAlpha = .12 + (n % 5) * .06; x.lineWidth = .8 + (n % 4) * .7; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(170, y + a, 340, y - a, 512, y + a / 2); x.stroke(); } }); woods.set(k, new THREE.MeshStandardMaterial({ map: t, roughness: .7 })); } return woods.get(k); };
 const fit = (g, inner, i) => { // scale an organic model into the item's box
   inner.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(inner), s = b.getSize(new THREE.Vector3()), m = b.getCenter(new THREE.Vector3());
   const k = new THREE.Vector3(i.w / s.x, i.h / s.y, i.d / s.z); inner.scale.copy(k); inner.position.set(-m.x * k.x, -b.min.y * k.y, -m.z * k.z); g.add(inner);
@@ -58,6 +60,22 @@ const M = {
     for (const x of [-1, 1]) { const X = x * w * .45; rod(g, [X, sy + 8, -d * .3], [X, sy + 7.4, d * .2], .8, c); rod(g, [X, sy + 7.4, d * .22], [X * .87, sy - 1, d * .1], .5, chrome); rod(g, [X, sy + 8, -d * .32], [X * .87, sy + 5, -d * .35], .5, chrome); } },
   stool(g, i) { C(g, i.w / 2, i.w / 2, 1.6, 0, i.h - 1.6, 0, i.c); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .78, r = i.w * .5; rod(g, [Math.cos(a) * r * .7, i.h - 1.6, Math.sin(a) * r * .7], [Math.cos(a) * r, 0, Math.sin(a) * r], .6, i.c); } },
   table(g, i) { B(g, i.w, 1.4, i.d, 0, i.h - 1.4, 0, i.c); legs(g, i, .8, shade(i.c, -.08), i.h - 1.4); },
+  palladia(g, i) { // built at the maker's sizes, then scaled to the item
+    const q = new THREE.Group(), W = 65.125, D = 68.75, H = 29.625, z0 = -D / 2, zm = z0 + 29.5, r = W / 2 - 23.5, c = wood(i.c), v = wood(i.c, 1), dk = wood(shade(i.c, -.14), 1), gapC = shade(i.c, -.62), pull = mat('#8d8472', { metalness: .65, roughness: .38 });
+    B(q, W, 1.1, 29.5, 0, H - 1.1, z0 + 14.75, c); B(q, 23.5, 1.1, 39.2, r + 11.75, H - 1.1, zm + 19.65, v);
+    B(q, W - 1.2, .9, 28.3, 0, H - 2, z0 + 14.75, dk); B(q, 22.3, .9, 39.8, r + 11.75, H - 2, zm + 19 - .3, dk);
+    for (const [x, z] of [[-8, z0 + 2.6], [W / 2 - 2.6, 14]]) C(q, 1.1, 1.1, .12, x, H, z, black);
+    const knob = (o, x, y, z) => { B(o, 1.7, 1.7, .15, x, y - .85, z, pull); C(o, .3, .3, .6, 0, 0, 0, pull).position.set(x, y, z + .4); o.children.at(-1).rotation.x = Math.PI / 2; S(o, .55, x, y, z + .9, pull); };
+    // one framed front: x centre, base, size
+    const front = (o, x, y, w, h, z, panel, kx = 0) => { B(o, w, h, .7, x, y, z, v); if (panel) { B(o, w - 2.6, h - 2.6, .1, x, y + 1.3, z + .34, gapC); B(o, w - 3, h - 3, .5, x, y + 1.5, z + .2, dk); B(o, w - 5, h - 5, .3, x, y + 2.5, z + .5, v); } knob(o, x + kx, y + h / 2, z + (panel && !kx ? .7 : .4)); };
+    const cabinet = (w, d, door) => { const o = new THREE.Group(), z = d / 2; B(o, w, 27.6, d, 0, 0, 0, v); B(o, w - 2.2, 23, .1, 0, 4.2, z + .02, gapC);
+      B(o, w + .6, 3.6, d + .8, 0, 0, .3, dk); B(o, w + .3, .5, d + .5, 0, 3.6, .2, v); for (const s of [-1, 1]) { C(o, .65, .65, 18.2, s * (w / 2 - .7), 4.6, z + .05, v, 16); B(o, 1.5, .6, .9, s * (w / 2 - .7), 4.1, z + .1, dk); B(o, 1.5, 4.4, .9, s * (w / 2 - .7), 23, z + .1, dk); }
+      const f = w - 3; front(o, 0, 23.2, f, 4, z + .2); if (door) front(o, 0, 4.4, f, 18.4, z + .2, 1, -f / 2 + 1); else { front(o, 0, 15.2, f, 7.6, z + .2, 1); front(o, 0, 4.4, f, 10.4, z + .2, 1); } return o; };
+    const a = cabinet(16, 26.6); a.position.set(-W / 2 + 9.2, 0, z0 + 14.6); const b = cabinet(14, 20.6, 1); b.rotation.y = -Math.PI / 2; b.position.set(r + 11.9, 0, D / 2 - 8.2); q.add(a, b);
+    const p0 = -W / 2 + 17.4; front(q, (p0 + r) / 2, 24.9, r - p0 - .4, 2.7, zm - 1.2); // pencil drawer
+    B(q, W - 2.4, 24.6, .7, 0, 3, z0 + 1.4, v); B(q, .7, 24.6, D - 2.4, W / 2 - 1.4, 3, 0, v); for (const z of [z0 + 2.2, 0]) B(q, 2.2, 27.6, 2.2, W / 2 - 2.2, 0, z, dk);
+    B(q, .8, 2.7, 23, r + 1.4, 24.9, zm + 11.6, v); fit(g, q, i);
+  },
   waterfall(g, i) { B(g, i.w, 1.5, i.d, 0, i.h - 1.5, 0, i.c); B(g, 1.5, i.h - 1.5, i.d, i.w / 2 - .75, 0, 0, shade(i.c, -.06)); },
   bookcase(g, i) { const { w, d, h, c } = i, n = Math.max(2, Math.round(h / 14)); B(g, 1, h, d, -w / 2 + .5, 0, 0, c); B(g, 1, h, d, w / 2 - .5, 0, 0, c); B(g, w, h, .4, 0, 0, -d / 2 + .2, shade(c, -.1)); for (let k = 0; k <= n; k++) B(g, w, 1, d, 0, k * (h - 1) / n, 0, c); const P = ['#a8403f', '#3f6378', '#d0a848', '#55704e', '#e6e0d2', '#54465f']; for (let k = 0; k < n; k++) { let x = -w / 2 + 2; for (let j = 0; x < w * (.05 + (k * 7 % 4) * .1); j++) { const t = 1 + (j * 3 + k) % 3 * .4; B(g, t, (h / n) * (.55 + (j * 5 + k) % 4 * .07), d * .62, x + t / 2, k * (h - 1) / n + 1, -d * .1, P[(j + k * 2) % 6]); x += t + .08; } } },
   drawers(g, i) { B(g, i.w, i.h, i.d - .7, 0, 0, -.35, i.c); B(g, i.w - 1, i.h - 1, .2, 0, .5, i.d / 2 - .72, shade(i.c, -.5)); drawersOn(g, i, i.w > 30 ? 2 : 1, i.h > 25 ? [1, 1, 1] : [1, 1]); },

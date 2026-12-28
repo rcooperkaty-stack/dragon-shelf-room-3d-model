@@ -5,6 +5,14 @@ export const ROOM = { W: 132, L: 130.3, S: 65, c: 26.66, H: 96, doorA: 7, doorW:
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
 // stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
 const T = (name, w, d, h, c, o = {}) => ({ name, w, d, h, c, ...o });
+// An L-desk's footprint in its own axes (u right, v toward the back): arm depths, and the parts that can bump into things.
+export const ell = i => {
+  const x = i.w / 65.125, y = i.d / 68.75, z = i.h / 29.625, w = i.w / 2, d = i.d / 2, m = d - 29.5 * y, r = w - 23.5 * x, k = 24.875 * z;
+  return { m, r, line: [[-w, m], [r, m], [r, -d], [w, -d], [w, d], [-w, d]], parts: [
+    [-w, m, w, d, k, i.h], [r, -d, w, m, k, i.h], // tops, with the knee space open below
+    [-w + 1, m + 1, -w + 17.5 * x, d - 1, 0, k], [r + 1, -d + 1, w - 1, -d + 15.5 * y, 0, k], // drawer and door cabinets
+    [-w + 1, d - 2, w - 1, d - 1, 0, k], [w - 2, -d + 1, w - 1, d - 1, 0, k]] }; // back panels
+};
 export const TYPES = {
   // furniture you can add
   sofa: T('Sofa', 80, 36, 33, '#6d7f8c', { add: 'Seating' }),
@@ -14,6 +22,8 @@ export const TYPES = {
   gaming: T('Gaming chair', 27, 27, 50, '#26262a', { add: 'Seating', m: 'chair' }),
   stool: T('Stool', 14, 14, 24, '#a5794e', { add: 'Seating', round: 1 }),
   desk2: T('Desk', 55, 28, 29.5, '#c79a67', { add: 'Desks and tables', surf: 1, open: 1, m: 'table' }),
+  // Sauder 424811, sizes from the maker's drawing. ell: an L, main desk along the back, return on the right.
+  palladia: T('Sauder Palladia L-desk', 65.125, 68.75, 29.625, '#96806b', { add: 'Desks and tables', surf: 1, ell: 1 }),
   standing: T('Standing desk', 60, 30, 42, '#e8e4dc', { add: 'Desks and tables', surf: 1, open: 1, m: 'table' }),
   coffee: T('Coffee table', 42, 22, 17, '#8a5d3b', { add: 'Desks and tables', surf: 1, open: 1, m: 'table' }),
   side: T('Side table', 18, 18, 22, '#8a5d3b', { add: 'Desks and tables', surf: 1, open: 1, m: 'table' }),

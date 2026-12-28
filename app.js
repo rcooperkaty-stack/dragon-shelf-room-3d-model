@@ -1,4 +1,4 @@
-import { TYPES, today, shell } from './data.js';
+import { TYPES, today, shell, ell } from './data.js';
 const $ = i => document.getElementById(i), R = Math.PI / 180, esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ft = v => { const n = Math.round(Math.abs(v)); return `${n / 12 | 0}' ${n % 12}"`; }, inch = v => (Math.round(v * 10) / 10) + '"';
 
@@ -30,11 +30,16 @@ function placeWall(i, id, s, z) {
 }
 function nearestWall(x, y) { let b = null; for (const w of Object.values(S.walls)) { const s = Math.min(Math.max((x - w.a[0]) * w.u[0] + (y - w.a[1]) * w.u[1], 0), w.len), d = Math.hypot(x - w.a[0] - w.u[0] * s, y - w.a[1] - w.u[1] * s); if (!b || d < b.d) b = { id: w.id, s, d }; } return b; }
 // Keep an item inside the room and pull it flush when an edge comes within 2.5 inches of a wall.
+// True outline, solid parts and point test; only an L-desk differs from its box.
+const place = (i, u, v, x = i.x, y = i.y) => { const c = Math.cos(i.rot * R), s = Math.sin(i.rot * R); return [x + u * c - v * s, y + u * s + v * c]; };
+const outer = (i, x, y) => type(i).ell ? ell(i).line.map(p => place(i, p[0], p[1], x, y)) : corners(i, x, y);
+const solids = i => type(i).ell ? ell(i).parts.map(([a, b, c, d, z0, z1]) => ({ P: [[a, b], [c, b], [c, d], [a, d]].map(p => place(i, ...p)), z0: i.z + z0, z1: i.z + z1 })) : [{ P: corners(i), z0: type(i).open ? i.z + i.h - 1.5 : i.z, z1: i.z + i.h }];
+const inside = (i, u, v) => { if (Math.abs(u) > i.w / 2 || Math.abs(v) > i.d / 2) return false; if (!type(i).ell) return true; const e = ell(i); return v >= e.m || u >= e.r; };
 function settle(i, x, y) {
   if (isCeil(i)) return [x, y];
   for (let n = 0; n < 2; n++) for (const w of Object.values(S.walls)) {
     if (w.id === 'C' || w.id === 'S' || w.id === 'D') { const s = (x - w.a[0]) * w.u[0] + (y - w.a[1]) * w.u[1]; if (s < -1 || s > w.len + 1) continue; if (w.id === 'D') { const q = s; if (q > S.walls.D.len - st.room.doorA - st.room.doorW + i.w / 3 && q < S.walls.D.len - st.room.doorA - i.w / 3) continue; } }
-    const m = Math.min(...corners(i, x, y).map(c => (c[0] - w.a[0]) * w.n[0] + (c[1] - w.a[1]) * w.n[1]));
+    const m = Math.min(...outer(i, x, y).map(c => (c[0] - w.a[0]) * w.n[0] + (c[1] - w.a[1]) * w.n[1]));
     if (m < 2.5 && m > -Math.max(i.w, i.d) * 1.5) { x -= w.n[0] * m; y -= w.n[1] * m; }
   }
   return [x, y];
@@ -44,15 +49,15 @@ function moveTo(i, x, y) {
 }
 function drop(i) { // small things land on whatever surface is under them
   if (!type(i).stack) return; const mine = new Set([i.id, ...kids(i).map(k => k.id)]); let b = null;
-  for (const p of st.items) { if (!type(p).surf || mine.has(p.id)) continue; const a = -p.rot * R, dx = i.x - p.x, dy = i.y - p.y, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a); if (Math.abs(u) > p.w / 2 || Math.abs(v) > p.d / 2 || top(p) > 90) continue; const q = Math.abs(top(p) - i.z) - (p.id === i.on ? 3 : 0); if (!b || (i.z < 1 ? top(p) > top(b.p) && top(p) < 55 : q < b.q)) b = { p, q }; }
+  for (const p of st.items) { if (!type(p).surf || mine.has(p.id)) continue; const a = -p.rot * R, dx = i.x - p.x, dy = i.y - p.y, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a); if (!inside(p, u, v) || top(p) > 90) continue; const q = Math.abs(top(p) - i.z) - (p.id === i.on ? 3 : 0); if (!b || (i.z < 1 ? top(p) > top(b.p) && top(p) < 55 : q < b.q)) b = { p, q }; }
   withKids(i, () => { if (b) { i.on = b.p.id; i.z = top(b.p); } else { delete i.on; i.z = 0; } });
 }
 // Overlap test: separating axes on the footprint, plus height ranges.
 function hits(i) {
   if (type(i).flat || isCeil(i)) return []; const fam = new Set([i.id, ...kids(i).map(k => k.id)]); for (let p = i; p; p = item(p.on)) fam.add(p.id);
-  const zr = q => [type(q).open ? q.z + q.h - 1.5 : q.z, q.z + q.h], [a0, a1] = zr(i), A = corners(i);
-  return st.items.filter(k => { if (fam.has(k.id) || (k.on && k.on === i.on) || type(k).flat || isCeil(k)) return false; const [b0, b1] = zr(k); if (a1 <= b0 + .5 || b1 <= a0 + .5) return false; const Bc = corners(k);
-    return [i.rot, i.rot + 90, k.rot, k.rot + 90].every(r => { const x = Math.cos(r * R), y = Math.sin(r * R), f = P => P.map(p => p[0] * x + p[1] * y), a = f(A), b = f(Bc); return Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)) > .7; }); });
+  const mine = solids(i);
+  return st.items.filter(k => { if (fam.has(k.id) || (k.on && k.on === i.on) || type(k).flat || isCeil(k)) return false; 
+    return solids(k).some(q => mine.some(p => p.z1 > q.z0 + .5 && q.z1 > p.z0 + .5 && [i.rot, i.rot + 90, k.rot, k.rot + 90].every(r => { const x = Math.cos(r * R), y = Math.sin(r * R), f = P => P.map(p => p[0] * x + p[1] * y), a = f(p.P), b = f(q.P); return Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)) > .7; }))); });
 }
 function select(id, t) { sel = id; if (id && t !== false) tab = 'item'; draw(); }
 function hint(t) { $('hint').textContent = t; clearTimeout(hint.t); hint.t = setTimeout(() => $('hint').textContent = '', 3500); }
@@ -77,8 +82,9 @@ function glyph(i) { // detail inside the outline, local axes: x across, y toward
 }
 function outline(i) {
   const { w, d } = i, m = type(i).m || i.t, f = i.c, o = type(i).round ? `<ellipse class="s" rx="${w / 2}" ry="${d / 2}" fill="${f}"/>` : null;
-  if (i.t === 'fan') return `<circle class="s" r="${w / 2}" fill="none" stroke-dasharray="2 2" pointer-events="stroke"/><circle r="4" fill="none" class="s" stroke-dasharray="1.5 1.5"/>`;
+  if (i.t === 'fan') return `<circle class="s" r="${w / 2}" fill="none" stroke-dasharray="2 2" pointer-events="stroke"/><circle r="4" fill="none" class="s" pointer-events="none" stroke-dasharray="1.5 1.5"/>`;
   if (i.t === 'vent') return `<rect class="s" x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke-dasharray="1.5 1.5"/>`;
+  if (type(i).ell) { const e = ell(i); return `<polygon class="s" points="${e.line.map(p => `${p[0]},${-p[1]}`).join(' ')}" fill="${f}"/><path class="s" d="M${e.r} ${-e.m}H${w / 2}" fill="none"/><circle class="s" cx="0" cy="${-d / 2 + 2.5}" r="1.1" fill="#222"/><circle class="s" cx="${w / 2 - 2.5}" cy="${d / 4}" r="1.1" fill="#222"/>`; }
   return o || `<rect class="s" x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="${['chair', 'sofa', 'backpack', 'shoes'].includes(m) ? 2 : .4}" fill="${f}"/>`;
 }
 function label(i) {
@@ -86,11 +92,11 @@ function label(i) {
   const cs = corners(i), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]), big = i.w * i.d > 250; if (!big) return '';
   const nice = Math.min(Math.abs(i.rot % 90), 90 - Math.abs(i.rot % 90)) < 8, long = i.w >= i.d ? i.w : i.d, words = i.name.split(', ')[0].split(' '), fs = 2.7;
   let L = [words.join(' ')]; if (L[0].length * fs * .53 > long - 1) { const h = Math.ceil(words.length / 2); L = [words.slice(0, h).join(' '), words.slice(h).join(' ')]; }
-  let a = i.w >= i.d ? -i.rot : -i.rot + 90; a = norm(a); if (a > 90.5) a -= 180; if (a < -89.5) a += 180; if (nice && Math.max(...L.map(t => t.length)) * fs * .53 < Math.max(...xs) - Math.min(...xs) - 1) a = 0;
+  let a = i.w >= i.d ? -i.rot : -i.rot + 90; a = norm(a); if (a > 90.5) a -= 180; if (a < -89.5) a += 180; if (nice && !type(i).ell && Math.max(...L.map(t => t.length)) * fs * .53 < Math.max(...xs) - Math.min(...xs) - 1) a = 0;
   // use the first spot along the item that nothing taller covers
   const len = Math.max(...L.map(t => t.length)) * fs * .5, deep = (L.length * 3) / 2, ax = i.rot * R, lx = a * R, over = st.items.filter(k => k !== i && !isCeil(k) && !isWall(k) && k.z + k.h > i.z + i.h + .3 && (showSmall || !k.on));
-  const covered = (x, y) => over.some(k => { const t = k.rot * R, u = (x - k.x) * Math.cos(t) + (y - k.y) * Math.sin(t), v = -(x - k.x) * Math.sin(t) + (y - k.y) * Math.cos(t); return Math.abs(u) < k.w / 2 && Math.abs(v) < k.d / 2; });
-  let X, Y, ok = false; for (const [p, q] of [[0, 0], [0, 1], [0, -1], [.25, 0], [-.25, 0], [.3, 1], [-.3, 1], [.38, 0], [-.38, 0]]) { const u = p * i.w, v = q * Math.max(0, i.d / 2 - deep - .8); X = i.x + u * Math.cos(ax) + v * Math.sin(ax); Y = i.y + u * Math.sin(ax) - v * Math.cos(ax); if ([-1, -.5, 0, .5, 1].every(k => !covered(X + Math.cos(lx) * k * len / 2, Y - Math.sin(lx) * k * len / 2))) { ok = true; break; } } if (!ok) return '';
+  const covered = (x, y) => over.some(k => { const t = k.rot * R, u = (x - k.x) * Math.cos(t) + (y - k.y) * Math.sin(t), v = -(x - k.x) * Math.sin(t) + (y - k.y) * Math.cos(t); return inside(k, u, v); });
+  let X, Y, ok = false; for (const [p, q] of type(i).ell ? [[-.12, -1], [.12, -1], [-.2, -1]] : [[0, 0], [0, 1], [0, -1], [.25, 0], [-.25, 0], [.3, 1], [-.3, 1], [.38, 0], [-.38, 0]]) { const u = p * i.w, v = q * Math.max(0, i.d / 2 - deep - (type(i).ell ? 9 : .8)); X = i.x + u * Math.cos(ax) + v * Math.sin(ax); Y = i.y + u * Math.sin(ax) - v * Math.cos(ax); if ([-1, -.5, 0, .5, 1].every(k => !covered(X + Math.cos(lx) * k * len / 2, Y - Math.sin(lx) * k * len / 2))) { ok = true; break; } } if (!ok) return '';
   const dark = lum(i.c) < 125; return `<g transform="translate(${X} ${-Y}) rotate(${a})" font-size="${fs}" font-weight="650" text-anchor="middle" fill="${dark ? '#fff' : '#191817'}" stroke="${dark ? '#0009' : '#fff9'}" stroke-width=".5" paint-order="stroke">${L.map((t, n) => `<text y="${(n - (L.length - 1) / 2) * 3 + 1}">${esc(t)}</text>`).join('')}</g>`;
 }
 function dim(a, b, n, off, t) { const p = [a[0] + n[0] * off, a[1] + n[1] * off], q = [b[0] + n[0] * off, b[1] + n[1] * off], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; let r = Math.atan2(-(q[1] - p[1]), q[0] - p[0]) / R; if (r > 89) r -= 180; if (r < -91) r += 180; const tk = c => `<path d="M${c[0] - n[0]} ${-(c[1] - n[1])}L${c[0] + n[0]} ${-(c[1] + n[1])}"/>`; const lw = t.length * 1.75 + 2; return `<g stroke="var(--dim)" stroke-width=".3"><path d="M${p[0]} ${-p[1]}L${q[0]} ${-q[1]}"/>${tk(p)}${tk(q)}</g><g transform="translate(${m[0]} ${-m[1]}) rotate(${r})"><rect x="${-lw / 2}" y="-2.2" width="${lw}" height="4.4" fill="var(--bg)"/><text text-anchor="middle" y="1.2" font-size="3.4" font-weight="650" fill="var(--ink)">${t}</text></g>`; }
@@ -106,7 +112,7 @@ function drawPlan() {
   let lbl = '';
   for (const i of list) { if (!showSmall && sm(i) && i.id !== sel) continue; h += `<g class="it${i.id === sel ? ' sel' : ''}" data-id="${esc(i.id)}" transform="translate(${i.x} ${-i.y}) rotate(${-i.rot})"><title>${esc(i.name)}</title>${outline(i)}${glyph(i)}</g>`; lbl += label(i); }
   h += lbl; const s = item(sel);
-  if (s) { h += `<polygon points="${corners(s).map(c => `${c[0]},${-c[1]}`).join(' ')}" fill="none" stroke="var(--red)" stroke-width="1" pointer-events="none"/>`; if (!isWall(s) && !isCeil(s)) for (const g of gaps(s)) h += `<g pointer-events="none"><path d="M${g.p[0]} ${-g.p[1]}L${g.q[0]} ${-g.q[1]}" stroke="var(--red)" stroke-width=".5" stroke-dasharray="1.5 1"/><text x="${(g.p[0] + g.q[0]) / 2}" y="${-(g.p[1] + g.q[1]) / 2 - 1}" font-size="3.6" font-weight="650" text-anchor="middle" fill="var(--red)" stroke="var(--bg)" stroke-width="1" paint-order="stroke">${Math.round(g.d)}"</text></g>`; }
+  if (s) { h += `<polygon points="${outer(s).map(c => `${c[0]},${-c[1]}`).join(' ')}" fill="none" stroke="var(--red)" stroke-width="1" pointer-events="none"/>`; if (!isWall(s) && !isCeil(s)) for (const g of gaps(s)) h += `<g pointer-events="none"><path d="M${g.p[0]} ${-g.p[1]}L${g.q[0]} ${-g.q[1]}" stroke="var(--red)" stroke-width=".5" stroke-dasharray="1.5 1"/><text x="${(g.p[0] + g.q[0]) / 2}" y="${-(g.p[1] + g.q[1]) / 2 - 1}" font-size="3.6" font-weight="650" text-anchor="middle" fill="var(--red)" stroke="var(--bg)" stroke-width="1" paint-order="stroke">${Math.round(g.d)}"</text></g>`; }
   const neg = n => [-n[0], -n[1]];
   for (const [k, o] of [['N', 14], ['E', 12], ['S', 12], ['W', 12]]) h += dim(W[k].a, W[k].b, neg(W[k].n), o, k === 'S' ? Math.round(W.S.len) + '"' : ft(W[k].len));
   h += lab(W.D, (d0 + d1) / 2, -T - 5, `Doorway ${Math.round(r.doorW)}"`) + lab(W.N, (n0 + n1) / 2, -T - 3.2, `Window ${Math.round(r.winW)}"`) + lab(W.C, W.C.len / 2, -T - 3, Math.round(W.C.len) + '"');
