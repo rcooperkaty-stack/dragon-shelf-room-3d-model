@@ -8,7 +8,7 @@ export const BED = { kind: 'bedroom', W: 126, L: 123, a: 28.5, b: 45, H: 96, doo
 // The living room is open to the kitchen and dining area. x is 0 at the west end of the TV wall, so the kitchen and dining run negative; y is 0 at the TV wall.
 // hN/slope: the ceiling comes down to the sofa wall.  bA/bW/bD: fireplace bump-out.  gapW/pd/hP: passage beside the TV wall.
 // kx: TV-wall end to the range wall.  dd: how far the dining area runs past the TV wall.  winA, win2A: from the back-door wall; win3A: from the TV wall.
-export const LIV = { kind: 'living', W: 172, L: 239, H: 108, hN: 94, slope: 28, bA: 33, bW: 62, bD: 7, gapW: 41, pd: 45, hP: 96, kx: 153, ky: 78, dd: 75, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 137, win3A: 141, doorOpen: false };
+export const LIV = { kind: 'living', W: 172, L: 239, H: 108, hN: 94, slope: 28, bA: 33, bW: 61, bD: 7, gapW: 41, pd: 45, hP: 96, kx: 153, ky: 78, dd: 75, doorA: 12, doorW: 33, doorH: 80, winW: 35, winB: 25, winH: 54, winA: 13, win2A: 137, win3A: 141, doorOpen: false };
 
 // kind: floor (default) | wall | ceil.  surf: things can sit on it (top = height of that surface).
 // soft: may hang over other things.  stack: small enough to land on surfaces when dropped.  open: clear underneath, so things may sit below.
@@ -462,7 +462,7 @@ export const ROOMS = {
     note: 'You measured the dragon, window and medal walls and the ceiling. The rest is worked out from those and your photos. Change any size here; the cross wall adjusts so the corners still meet.',
     fields: [['', [['S', 'Dragon wall'], ['H', 'Ceiling height'], ['W', 'Window wall'], ['L', 'Desk wall'], ['M', 'Medal wall'], ['c', 'Cross wall']]], ['Doorway', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From cross wall']]], ['Window', [['winW', 'Width'], ['winH', 'Height'], ['winA', 'From desk wall'], ['winB', 'Up from floor']]]] },
   living: { name: 'Living room', file: 'living-room', size: LIV, need: ['W', 'L', 'H', 'kx', 'dd'], floor: LF, on: LO, wall: LW, newWall: ['E', .4], views: ['From the kitchen', 'From the sofa'],
-    note: 'You gave the 9-foot ceiling and the 57-inch TV. Every other size is worked out from those and your photos, so check the big ones with a tape. The kitchen and dining area are included because no wall divides them off.',
+    note: 'You measured the 9-foot ceiling, the 57-inch TV and the 61-inch fireplace section. Every other size is worked out from those and your photos, so check the big ones with a tape. The kitchen and dining area are included because no wall divides them off.',
     fields: [['', [['W', 'TV wall end to back-door wall'], ['L', 'TV wall to sofa wall'], ['H', 'Ceiling height'], ['hN', 'Height at sofa wall'], ['kx', 'TV wall end to range wall'], ['dd', 'Dining past TV wall']]], ['Fireplace wall', [['bW', 'Width'], ['bD', 'Sticks out'], ['bA', 'From open end'], ['gapW', 'Passage width']]], ['Back door', [['doorW', 'Width'], ['doorH', 'Height'], ['doorA', 'From sofa wall']]], ['Windows (all three)', [['winW', 'Width'], ['winH', 'Height'], ['winB', 'Up from floor'], ['winA', 'Right: from corner'], ['win2A', 'Left: from corner'], ['win3A', 'Side: from TV wall']]]] },
   bedroom: { name: 'Bedroom', file: 'bedroom', size: BED, need: ['W', 'L', 'a', 'b', 'H'], floor: BF, on: BO, wall: BW, newWall: ['S', .5],
     note: 'You measured the bed wall to the door, the closet wall and the ceiling. The rest is worked out from those and your photos. Change any size here; the whiteboard wall, closet wall and nook always add up.',
