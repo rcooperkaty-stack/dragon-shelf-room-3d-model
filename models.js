@@ -1,6 +1,7 @@
 // Simple built-from-shapes 3D models. Each is drawn with its base at y=0, centred, facing +z, sized w × d × h inches.
 import * as THREE from 'three';
 import { overhang } from './data.js';
+import more from './models2.js';
 const mats = new Map();
 export function mat(c, o = {}) {
   const k = c + JSON.stringify(o);
@@ -287,4 +288,5 @@ const M = {
   tray2(g, i) { const { w, d, h, c } = i; B(g, w, .4, d, 0, 0, 0, c); for (const x of [-1, 1]) { B(g, .4, h, d, x * (w / 2 - .2), 0, 0, c); B(g, w, h, .4, 0, 0, x * (d / 2 - .2), c); } },
   canlight(g, i) { C(g, i.w / 2, i.w / 2, i.h, 0, 0, 0, '#ffffff', 32); C(g, i.w * .36, i.w * .36, .1, 0, -.06, 0, mat(i.c, { emissive: '#fff3d0', emissiveIntensity: .9 }), 32); },
 };
+Object.assign(M, more({ B, C, S, rod, add, poly, mat, shade, chrome, brass, canvas, mat2 }));
 export function build(it, type) { const g = new THREE.Group(); (M[type.m || it.t] || M[it.t] || M.box)(g, it); return g; }
