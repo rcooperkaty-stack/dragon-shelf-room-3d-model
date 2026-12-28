@@ -275,7 +275,7 @@ const BO = [
   ['geode1', 'geode', 'night', -9.5, 2, 0, { name: 'Geode, back' }],
   ['geode2', 'geode', 'night', -10, 6.5, 40, { name: 'Geode, front', c: '#b09074' }],
   ['novels', 'book', 'night', 7.5, 5, 4, { name: 'Books', c: '#1f1e22', w: 9, d: 6.5, h: 2 }],
-  ['pillow', 'pillow', 'bed', 13, -30, 0],
+  ['pillow', 'pillow', 'bed', 8.4, -30, 0],
   ['deer', 'plush', 'bed', 1, -17, -20, { name: 'Deer plush', c: '#b98352', w: 13, d: 11, h: 9 }],
   ['elephant', 'plush', 'bed', 14, -13, 90, { name: 'Purple plush, large', c: '#8f7fc0', w: 15, d: 10, h: 11 }],
   ['bluebird', 'plush', 'bed', 14, 3, 90, { name: 'Blue plush', c: '#7fb2de', w: 14, d: 10, h: 9 }],
