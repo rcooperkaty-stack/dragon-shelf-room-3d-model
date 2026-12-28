@@ -38,6 +38,6 @@ Estimated from photos: desk wall (about 130"), cross wall (about 27"), doorway, 
 
 ### Bedroom
 
-Measured: bed wall from the corner to the door 126", closet wall 78", desktop 46" long, ceiling 96".
+Measured: bed wall from the corner to the door 126", closet wall 78", desk with its shelf tower 46" wide, ceiling 96".
 
 Estimated from photos: whiteboard wall (about 123"), entry nook (about 45" by 28"), doors, window, and furniture sizes and positions. The chest and air purifier use the makers' sizes for the models they look like.
