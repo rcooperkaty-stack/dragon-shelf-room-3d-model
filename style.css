@@ -53,3 +53,4 @@ svg text{font-family:inherit;pointer-events:none}
 .inv{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}.inv i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid var(--line)}.inv span{flex:1;min-width:0;overflow-wrap:anywhere}.inv small{display:block;color:var(--dim);font-size:13px}.inv button{flex:none;padding:0 10px}
 #which{font:650 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:8px;min-height:36px;padding:0 8px;max-width:100%;cursor:pointer}#which option{background:var(--bg)}
 @media(max-width:480px){#which{font-size:15px}}
+.idea{padding:0 0 14px}.idea p{margin:4px 0 8px!important}

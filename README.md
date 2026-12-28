@@ -16,6 +16,8 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. There is no build step. Three.js 0.160.0 loads from the jsDelivr CDN, so you need an internet connection.
 
+The Layouts tab also lists recommended layouts to try. They are defined in `IDEAS` in `data.js`.
+
 Layouts are saved in the browser you use. In the Claude artifact version they are saved with the page instead.
 
 ## Files

@@ -538,3 +538,61 @@ export function today(id = 'office') {
   if (by.keyboard) { by.keyboard.z += .2; by.mouse.z += .2; }
   return { v: 1, room, items, inv: [] };
 }
+
+// Recommended layouts, shown in the Layouts tab. Each starts from today()'s room, then:
+// on: id -> [parent, across, toward front, turn] puts it on other furniture; add: [id, type, x, y, rot] (ids start with idea-);
+// move: id -> [x, y, rot], taking along whatever sits on it; wall: id -> [wall, s, z]; store: ids that go to the inventory.
+const MON = { monitor: ['desk', 3, -5.5, 0], soundbar: ['dresser', 3, -3, 0], figure: ['dresser', -4, 4.5, 0], toolpack: ['dresser', 11, 4, 25], tumbler: ['desk', 17.5, 3, 0] };
+const LOOSE = ['case', 'boxA', 'amz20', 'amz28', 'paperbag', 'shoes', 'parcel', 'kinders', 'cables', 'blackbag', 'pack2', 'backpack', 'leaning'];
+export const IDEAS = {
+  office: [
+    { id: 'window-desk', name: 'Desk beside the window', why: 'Side light from the window with no glare on the screen, and the desk and dresser in one line. About 7 feet stays clear between the desk and the treadmill. The bike and loose boxes go to Inventory.',
+      on: MON, move: { desk: [121.9, 97, -90], dresser: [122.2, 43.8, -90], chair: [95.5, 97, 80], tread: [12.5, 73, 90], cart: [76, 13.5, 180], speaker: [84, 121.5, 0] },
+      store: ['bike', ...LOOSE] },
+    { id: 'gym-window', name: 'Workout by the window', why: 'The treadmill and bike face the window, with the dumbbells, mats and ball across from the door. The desk sits under the race medals. The white table and its drawers go to Inventory.',
+      on: MON, move: { tread: [120.5, 97, 90], bike: [93.5, 108, 180], rack: [120, 12, 135], cart: [76, 13.5, 180], dresser: [45.5, 120.3, 0], desk: [10.4, 78, 90], chair: [35, 78, -90], lamp: [7, 123.5, 0] },
+      store: ['table', 'mapleL', 'mapleR', 'bin', 'roller', ...LOOSE] },
+    { id: 'l-desk', name: 'L-desk under the dragons', why: 'Swaps the small desk for the Sauder L-desk, set in the dragon shelf corner. It is a tight fit: it reaches about 4 inches past the dragon wall toward the door. The old desk, black drawers and bike go to Inventory.',
+      add: [['idea-palladia', 'palladia', 97.4, 32.7, -90]],
+      on: { monitor: ['idea-palladia', -5, -28, 0], soundbar: ['idea-palladia', -5, -21.5, 0], mat: ['idea-palladia', -5, -12.5, 0], keyboard: ['idea-palladia', -7.5, -10.5, 0], mouse: ['idea-palladia', 4.5, -10, -10], tumbler: ['idea-palladia', -23, -17, 0], remotes: ['idea-palladia', -24, -25, 20], figure: ['idea-palladia', 15, -27, 0], toolpack: ['idea-palladia', 21, -20, 25], glasses: ['idea-palladia', 12, -13, 80] },
+      move: { dresser: [122.2, 98, -90], chair: [86, 38, 90], tread: [12.5, 73, 90], cart: [94, 116.5, 0] },
+      store: ['desk', 'cabinet', 'bike', 'speaker', ...LOOSE] }],
+  bedroom: [
+    { id: 'desk-window', name: 'Desk beside the window', why: 'The smallest change: the bed stays put and the desk turns to get side light. The whiteboard moves next to it. The music stand and bags go to Inventory.',
+      move: { desk: [114.7, 96.8, -90], chair: [88, 97, 80], books: [63, 116.9, 0] }, wall: { whiteboard: ['N', 27, 37.8] },
+      store: ['stand', 'floorbook', 'whitebag', 'redbag', 'canvas'] },
+    { id: 'bed-window', name: 'Bed under the window', why: 'A reading spot by the window, with the desk on the wall by the door. The nightstand stays by the pillow. The music stand and bags go to Inventory.',
+      move: { bed: [84.7, 102.6, -90], night: [115.5, 68, -90], desk: [99, 11.4, 180], chair: [94, 37, 170], books: [65, 6.2, 180] },
+      store: ['stand', 'floorbook', 'whitebag', 'redbag', 'canvas'] },
+    { id: 'bed-board', name: 'Bed along the whiteboard wall', why: 'Opens up the middle of the room and keeps the window clear for the music stand. The desk goes on the wall by the door and the bags go to Inventory.',
+      move: { bed: [105.7, 41.3, 180], night: [115.5, 96.5, -90], desk: [60, 11.4, 180], chair: [54, 38, 170], books: [80, 116.9, 0], navy: [29.8, 6.3, 180], black: [16.8, 6.3, 180] },
+      store: ['floorbook', 'whitebag', 'redbag', 'canvas'] }],
+  living: [
+    { id: 'tv-group', name: 'Gather around the TV',
+      why: 'Brings the sofa from about 17 feet to about 12 feet from the TV. Leaves about 3 feet 7 by the island and 4 feet 2 behind the console. The recliner and folding table go to Inventory.',
+      move: { sofa: [68, 151, 0], rug: [68, 93, 90], love: [142.8, 96, -90], console: [68, 177.5, 180], ottoman: [70, 102, 0], tableE: [133, 143, 0], armchair: [8, 211, 28], tableW: [33, 224, 0], shag: [137, 199, 0], shoes: [108, 223, 0], bone: [100, 60, 30] },
+      store: ['recliner', 'folding'] },
+    { id: 'tv-lounge', name: 'TV zone and lounge', why: 'Two areas: the sofa about 10 feet from the TV with the recliner beside it, and the loveseat by the back windows for reading or talking. The accent chair and folding table go to Inventory.',
+      move: { sofa: [72, 122, 0], console: [72, 149, 180], rug: [72, 82, 90], ottoman: [72, 80, 0], recliner: [134, 80, -52], love: [68, 214, 0], tableW: [18, 220, 0], tableE: [117, 220, 0], shag: [137, 199, 0], shoes: [139, 176, 90], bone: [104, 60, 30] },
+      store: ['armchair', 'folding'] },
+    { id: 'open-floor', name: 'Open floor', why: 'Seating moves to the walls, which clears the middle for guests or play. The console goes in the nook behind the tree. The TV is farther away and at an angle for some seats. The accent chair and folding table go to Inventory.',
+      move: { sofa: [142.7, 91, -90], love: [68, 214, 0], tableW: [18, 220, 0], tableE: [117, 220, 0], console: [-28.5, -60.7, 180], ottoman: [150, 145, 0], rug: [66, 118, 0], shag: [137, 199, 0], shoes: [139, 176, 90], bone: [100, 90, 30] },
+      store: ['armchair', 'folding'] }],
+};
+export function ideaLayout(room, id) {
+  const q = IDEAS[room].find(i => i.id === id), s = today(room), S = shell(s.room), at = k => s.items.find(i => i.id === k), norm = a => ((a + 180) % 360 + 360) % 360 - 180;
+  const kids = i => s.items.filter(k => k.on === i.id).flatMap(k => [k, ...kids(k)]);
+  for (const [key, t, x, y, rot] of q.add || []) { const p = TYPES[t]; s.items.push({ id: key, t, name: p.name, w: p.w, d: p.d, h: p.h, c: p.c, x, y, rot, z: 0 }); }
+  for (const [key, [p, ax, fr, r]] of Object.entries(q.on || {})) {
+    const P = at(p), a = P.rot * Math.PI / 180;
+    Object.assign(at(key), { on: p, x: P.x + ax * Math.cos(a) + fr * Math.sin(a), y: P.y + ax * Math.sin(a) - fr * Math.cos(a), rot: norm(P.rot + r), z: P.z + (TYPES[P.t].top || P.h) + (/^(keyboard|mouse)$/.test(key) ? .2 : 0) });
+  }
+  for (const [key, [x, y, rot]] of Object.entries(q.move)) {
+    const i = at(key), t = rot - i.rot, a = t * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+    for (const k of kids(i)) { const u = k.x - i.x, v = k.y - i.y; k.x = x + u * c - v * n; k.y = y + u * n + v * c; k.rot = norm(k.rot + t); }
+    Object.assign(i, { x, y, rot });
+  }
+  for (const [key, [wall, d, z]] of Object.entries(q.wall || {})) { const w = S.walls[wall], i = at(key); Object.assign(i, { wall, s: d, z, x: w.a[0] + w.u[0] * d + w.n[0] * i.d / 2, y: w.a[1] + w.u[1] * d + w.n[1] * i.d / 2, rot: w.rot }); }
+  for (const key of q.store) { const i = at(key); if (!i) continue; const out = new Set([i, ...kids(i)]); s.inv.push(...out); s.items = s.items.filter(k => !out.has(k)); }
+  return s;
+}
