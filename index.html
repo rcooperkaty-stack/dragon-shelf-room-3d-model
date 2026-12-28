@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Room planner</title>
-<meta name="claude:search" content="An interactive floor plan and 3D model of a home office and a bedroom. Drag, rotate, resize, add or remove furniture and wall decor, check measurements and overlaps, and save different layouts. White drawing-paper look with an oak floor and cardinal red accents. Also: room planner, furniture arranger, interior layout tool.">
+<meta name="claude:search" content="An interactive floor plan and 3D model of a home office, a bedroom and an open living room with kitchen and dining area. Drag, rotate, resize, add or remove furniture and wall decor, check measurements and overlaps, and save different layouts. White drawing-paper look with an oak floor and cardinal red accents. Also: room planner, furniture arranger, interior layout tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;650&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <claude-header id="top">
-  <h1><select id="which" aria-label="Room"><option value="office">Home office</option><option value="bedroom">Bedroom</option></select></h1>
+  <h1><select id="which" aria-label="Room"><option value="office">Home office</option><option value="bedroom">Bedroom</option><option value="living">Living room</option></select></h1>
   <div class="seg" role="group" aria-label="View">
     <button id="v-plan" data-view="plan">Plan</button><button id="v-3d" data-view="3d">3D</button><button id="v-both" data-view="both">Both</button>
   </div>

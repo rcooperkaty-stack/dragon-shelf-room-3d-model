@@ -1,6 +1,6 @@
 # dragon-shelf-room-3d-model
 
-An interactive floor plan and 3D model of a home office and a bedroom. Pick the room at the top left; each keeps its own furniture, inventory and saved layouts. Drag, turn, resize, add or remove furniture, check clearances, and save layouts. Removed items go to an inventory you can put back from.
+An interactive floor plan and 3D model of a home office, a bedroom and an open living room with its kitchen and dining area. Pick the room at the top left; each keeps its own furniture, inventory and saved layouts. Drag, turn, resize, add or remove furniture, check clearances, and save layouts. Removed items go to an inventory you can put back from.
 
 ## Use it
 
@@ -41,3 +41,9 @@ Estimated from photos: desk wall (about 130"), cross wall (about 27"), doorway, 
 Measured: bed wall from the corner to the door 126", closet wall 78", desk with its shelf tower 46" wide, ceiling 96".
 
 Estimated from photos: whiteboard wall (about 123"), entry nook (about 45" by 28"), doors, window, and furniture sizes and positions. The chest and air purifier use the makers' sizes for the models they look like.
+
+### Living room, kitchen and dining area
+
+Measured: ceiling 9 feet, TV 57" wide.
+
+Estimated from photos, using those two as the scale: TV wall to the back-door wall (about 14' 4"), TV wall to the sofa wall (about 19' 11"), the fireplace bump-out, kitchen, dining area, doors, windows, and furniture sizes and positions. The passage beside the glass cabinet, the hallway and the far side of the dining area were only partly in view, so they are the roughest. Photo frames are left blank on purpose.
